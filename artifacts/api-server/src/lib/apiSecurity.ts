@@ -36,6 +36,9 @@ export function getTrustedApiOrigins(
   const configured = [
     ...(env.APP_ORIGINS ?? "").split(/[,\n]/),
     env.APP_URL ?? "",
+    env.VERCEL_URL ?? "",
+    env.VERCEL_BRANCH_URL ?? "",
+    env.VERCEL_PROJECT_PRODUCTION_URL ?? "",
   ];
   const production = env.NODE_ENV === "production";
   const origins = new Set<string>();

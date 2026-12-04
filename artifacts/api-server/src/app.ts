@@ -43,9 +43,11 @@ app.use(
 );
 
 const trustedOrigins = requireTrustedApiOrigins();
-sessionStore.startExpiredSessionCleanup((error) => {
-  logger.error({ err: error }, "Expired session cleanup failed");
-});
+if (!process.env.VERCEL) {
+  sessionStore.startExpiredSessionCleanup((error) => {
+    logger.error({ err: error }, "Expired session cleanup failed");
+  });
+}
 app.use(createApiOriginGuard(trustedOrigins));
 app.use(cors(createApiCorsOptions(trustedOrigins)));
 app.use(express.json());

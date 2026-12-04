@@ -37,6 +37,7 @@ const isLocalDb =
 
 export const pool = new Pool({
   connectionString,
+  max: process.env.VERCEL ? 5 : 10,
   ...(isLocalDb || connectionString.includes("sslmode=disable")
     ? {}
     : { ssl: { rejectUnauthorized: false } }),

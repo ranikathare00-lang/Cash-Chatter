@@ -48,6 +48,9 @@ function runtimeConfiguredDomains(): string[] {
   return [
     ...(process.env.APP_ORIGINS ?? "").split(/[,\n]/),
     process.env.APP_URL ?? "",
+    process.env.VERCEL_URL ?? "",
+    process.env.VERCEL_BRANCH_URL ?? "",
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "",
   ].filter(Boolean);
 }
 
