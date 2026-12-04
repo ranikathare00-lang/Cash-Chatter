@@ -1,0 +1,11 @@
+- [Autoscale session persistence](autoscale-sessions.md) — published auth sessions must live in shared storage, not process memory.
+- [Store removal policy](store-removal.md) — treat removal as reversible archiving to preserve the store’s financial history.
+- [Accounting interpretation](accounting-interpretation.md) — user-confirmed cash-flow meanings and current-PIN-only recovery constraints.
+- [Six-digit PIN and identity policy](six-digit-pin-policy.md) — normal PIN use is six digits; a legacy four-digit PIN is accepted only to upgrade.
+- [Cashbook navigation](cashbook-navigation.md) — synchronize selected store/day with the URL; consume entry focus per navigation, not for the component lifetime.
+- [Issued invoice policy](issued-invoice-policy.md) — saved documents must not inherit later entry or store changes; omit unsnapshotted breakdowns.
+- [Workspace TypeScript tests](workspace-ts-tests.md) — direct Node tests cannot resolve all extensionless workspace TypeScript imports; isolate pure helpers or use the package test runner.
+- [Browser video export timing](browser-video-export.md) — preserve screencast timestamps and recording lifecycle markers; uniform frame spacing distorts scene timing.
+- [Marketing brand authority](marketing-brand-authority.md) — use the identity actually displayed in the app, not a nominal logo asset that differs from it.
+- [Localization boundaries](localization-boundaries.md) — translate display text without changing financial identifiers; Indic PDF output requires proper Unicode shaping.
+- [Product wording](product-wording.md) — required friendly cash book description; currency settings must not silently convert historical amounts.

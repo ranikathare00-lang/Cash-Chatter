@@ -1,0 +1,70 @@
+Upgrade my existing cash/store tracking app (currently has store selection, daily 
+entries with Invest/Profit/Net, payment breakdown by Bank/Cash, Monthly/Yearly view, 
+and Add Entry/Edit Entry/Share Entry/Delete Entry actions). Apply all the following 
+changes without breaking existing functionality. Confirm the current tech stack, 
+database structure, and CSS framework before implementing, so nothing conflicts.
+
+1. INVOICE / BILL GENERATION
+- Add a "Generate Bill" option in the entry action menu (alongside View/Edit/Share/Delete Entry)
+- Auto-fill from existing entry data: store name, date, amount, payment mode
+- Add new fields: customer name, customer phone (optional), invoice number 
+  (auto-incrementing, format INV-0001), tax/GST field (optional toggle)
+- Export invoice as downloadable PDF, and make it print-friendly (Ctrl+P)
+- Include a business logo at the top of the invoice
+- IMPORTANT: if the uploaded logo has a black/dark background, auto-detect and 
+  convert it to a white/transparent background before placing it on the PDF
+- Include editable store address/contact info in settings
+
+2. EXPENSE CATEGORIES
+- Add a category field to entries (Rent, Stock/Inventory, Salary, Utilities, Other, 
+  plus custom categories)
+- Show category breakdown as a chart (same style as the existing payment breakdown chart)
+- Allow filtering entries by category
+
+3. MULTI-STORE SUPPORT (enhance existing "Change Store")
+- Dashboard comparing all stores side by side (total invest/profit/net per store)
+- Add/remove/rename stores
+- Per-store settings (logo, address, invoice numbering separate per store)
+
+4. REPORTS & EXPORT
+- Weekly and monthly summary reports, exportable as PDF or Excel/CSV
+- Include totals, category breakdown, and payment mode breakdown in reports
+- Extend existing "Share Day Summary" to also support Share Week/Month Summary
+
+5. ANALYTICS
+- Trend line chart of profit over time (daily/weekly/monthly toggle)
+- Comparison: this month vs last month (% change)
+
+6. REMINDERS / NOTIFICATIONS
+- If no entry is added for the current day by a set time (e.g. 8 PM), send a reminder
+- Reminder for recurring expenses (e.g. monthly rent due)
+
+7. DESKTOP/PC LAYOUT
+- Wider multi-column layout on large screens: left sidebar (Dashboard, Stores, 
+  Entries, Invoices, Reports, Analytics, Settings) + main content area
+- Entries shown as a full sortable data table (Date, Store, Invest, Profit, Net, 
+  Payment Mode, Category) with search/filter bar, instead of mobile card list
+- Dashboard homepage with total profit, trend chart, category chart, and 
+  multi-store comparison in a grid layout (2-3 widgets per row on large screens)
+- Keyboard shortcuts (e.g. "N" for new entry, "Ctrl+F" for search)
+- Hover states on buttons/rows, properly sized centered modals on desktop
+- Live preview panel next to invoice/report forms while filling them out on desktop
+- Keep the current mobile layout fully working — this is a responsive upgrade, 
+  test both mobile and desktop after changes
+
+8. TYPOGRAPHY
+- Use "Inter" (Google Font) for all UI text: labels, buttons, menus, headings, 
+  general text
+- Use a monospace font (e.g. "IBM Plex Mono" or "Roboto Mono") only for numeric 
+  values: amounts, dates, invoice numbers
+- Body text ~14-16px on desktop, headings scaled proportionally
+
+9. COLOR & VISUAL STYLE
+- Keep the background off-white/cream (not pure white) — easier on the eyes for 
+  daily use
+- Keep navy as the primary action color (buttons, headers, active states)
+- Keep green for profit/positive values
+- Use red for negative/loss values and destructive actions (Delete), consistent 
+  with current Delete Entry styling
+- Invoice PDF specifically: white background, black text, navy accent header/line 
+  to match the app's brand identity

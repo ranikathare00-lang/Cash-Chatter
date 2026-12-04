@@ -1,0 +1,30 @@
+Update Cash Chatter to fix mobile UI bugs, speed up rush-hour entry to under 10 seconds, and connect Udhaar (Credit) with UPI payment reminders—without breaking any existing features (multi-store, Ledger/Journal, Invoices, Reports/Exports, Receipt Scanner, Payment QR, or multi-language support):
+
+1. Fix "Add Entry" Placement (Mobile & PC):
+- Remove the "+ Add Entry" button from the extreme top header of the Cash Book page.
+- Instead, place a clear, prominent "+ Add Entry" button directly on the main Dashboard (Overview) where it is easy to find.
+- Keep the middle floating/centered "+ Add Entry" icon visible on BOTH mobile AND PC/desktop so users on any device have the same fast one-tap access.
+
+2. Fix Mobile Button & Box Overflow (375px–430px):
+- Fix the "Scan Receipt" button so its icon and text stay neatly centered INSIDE its box with proper padding and `whitespace-nowrap`—never overflowing outside the border.
+- Fix the "Share Day" and "Scan" buttons on the Cash Book page so text never breaks onto multiple lines or looks squeezed; keep them in a clean, evenly spaced row.
+
+3. Redesign "+ Add Entry" for Rush-Hour Speed (< 10 Seconds):
+- Eliminate scrolling for normal entries by putting the essentials at the very top:
+  - Big toggle: "Money In (+)" vs "Money Out (-)"
+  - Large, auto-focused Amount (₹) input
+  - Quick pills: "Cash" | "UPI / PhonePe" | "Bank"
+- Add 1-tap Saved Description Shortcuts (e.g., "Daily Sales", "Stock", "Tea / Snacks", "Transport") right above/below Description so owners don't have to type every time (and let users save/reuse their own shortcuts).
+- Add an optional "Customer / Supplier (Party) Name" field right in "+ Add Entry" so the Ledger and CA Excel/CSV exports show the real party name instead of defaulting to "Unspecified".
+- Tuck "Attach Photo / Scan Receipt", "Entry Date" (default to Today), "GST paid within cost", and "Expense Category" inside a collapsible "More details (optional)" section.
+- After tapping "Add Entry", close the modal, refresh totals immediately, and show a quick "Entry saved!" toast.
+
+4. Connect 1-Tap Udhaar (Credit) + WhatsApp Payment QR Reminder:
+- Add an "Unpaid / Credit (Udhaar)" toggle in "+ Add Entry".
+- When marked as Unpaid/Credit, attach the Customer Name and automatically include it in "Customer Receivable" in Reports/Dashboard.
+- Connect this to the saved Payment QR / UPI ID in Settings: add a 1-tap "Send Reminder" / "Share" button on unpaid entries that generates a ready-to-send WhatsApp message with the customer's name, amount due (₹), and the store's saved UPI ID.
+
+5. Replace Cramped Mobile Table & Keep Language User-Friendly:
+- On mobile (`< 768px`), replace the cramped 6-column entries table (where "PAYMENT METHOD" and "CATEGORY" wrap vertically) with clean 2-line cards (Description + ₹ Amount + Unpaid badge on top; Date, Payment Method, Party tag, and `⋮` menu below). Keep the full table on desktop (`md:block`).
+- Keep Dashboard, Cash Book, and Add Entry in simple everyday words (keep "Debit/Credit" and "Voucher" only in Ledger and Reports for CAs).
+- Add a "Try Demo Mode" button on the sign-in screen so first-time users can test the app with sample data without waiting for an email OTP.

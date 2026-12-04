@@ -1,0 +1,38 @@
+Fix the following on the Dashboard, consistent with the earlier accounting 
+model we selected (Option 1: Profit = money received; Invest is subtracted 
+once to get Net/Closing Balance):
+
+1. DEFINE AND CONFIRM THESE CALCULATIONS CLEARLY, APPLIED CONSISTENTLY EVERYWHERE 
+   (Dashboard, Cashbook, Reports, exports):
+   - Profit = total money received (revenue) in the period, as entered by the user
+   - Invest = total money spent/invested in the period, as entered by the user
+   - Net Profit (for a period) = Profit − Invest
+   - Closing Balance = Opening Balance + Profit − Invest (i.e. Opening Balance 
+     + Net Profit)
+   - Opening Balance for a new period = previous period's Closing Balance
+   Confirm this logic is applied the same way everywhere these terms appear — 
+   no page should calculate Net or Closing Balance differently from another.
+
+2. FIX "VS. LAST MONTH'S PROFIT" PERCENTAGE CALCULATION
+   Currently this can show extreme, misleading values (e.g. +22757.5%) when 
+   last month's value was very small or near zero, since percentage change 
+   breaks down mathematically in that case.
+   
+   Correct calculation: percentage change = ((This month's Profit − Last 
+   month's Profit) / Last month's Profit) × 100, BUT with these safeguards:
+   - If last month's Profit was ₹0, do not calculate a percentage at all — 
+     instead show "New activity this month" or display the plain rupee 
+     difference (e.g. "+₹10,743 vs last month")
+   - If last month's Profit was a very small number (e.g. under ₹50), still 
+     show the percentage but cap the displayed value at a reasonable maximum 
+     (e.g. "+500%+") rather than showing an absurd exact figure like 22757.5%, 
+     OR default to showing the rupee difference instead if the percentage 
+     would be misleading
+   - For normal cases (both months have meaningful values), show the accurate 
+     percentage as currently calculated
+
+Test with these scenarios before finishing: (a) last month ₹0, this month 
+positive, (b) last month very small, this month large, (c) normal month-to-month 
+comparison with both values meaningful, (d) a month with zero entries. Confirm 
+Dashboard, Cashbook, and Reports all show consistent, correct Profit, Net, and 
+Closing Balance figures after this fix.

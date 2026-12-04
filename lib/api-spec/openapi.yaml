@@ -1,0 +1,3125 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Cash Chatter API
+servers:
+  - url: /api
+    description: Base API path
+security:
+  - sessionCookie: []
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: stores
+    description: Store management
+  - name: entries
+    description: Cashbook entries
+  - name: Storage
+    description: Object storage upload and serving endpoints.
+paths:
+  /business/preferences:
+    get:
+      operationId: getBusinessPreferences
+      tags: [business]
+      responses:
+        "200":
+          description: Private account preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessPreferences" }
+    patch:
+      operationId: updateBusinessPreferences
+      tags: [business]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessPreferences" }
+      responses:
+        "200":
+          description: Updated preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessPreferences" }
+  /business/entries:
+    get:
+      operationId: listBusinessEntries
+      tags: [business]
+      parameters:
+        - { in: query, name: storeId, required: true, schema: { type: integer } }
+        - { in: query, name: startDate, schema: { type: string } }
+        - { in: query, name: endDate, schema: { type: string } }
+        - { in: query, name: currency, schema: { type: string, enum: [INR, USD] } }
+      responses:
+        "200":
+          description: Owned entries, with payment history and computed dues
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/BusinessEntry" } }
+    post:
+      operationId: saveBusinessEntry
+      tags: [business]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessEntryInput" }
+      responses:
+        "200":
+          description: Saved entry (idempotent by requestId)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessEntry" }
+  /business/entries/{entryId}/payments:
+    post:
+      operationId: recordBusinessPayment
+      tags: [business]
+      parameters:
+        - { in: path, name: entryId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessPaymentInput" }
+      responses:
+        "200":
+          description: Entry with updated outstanding amount
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessEntry" }
+  /business/entries/{entryId}/party:
+    patch:
+      operationId: updateBusinessEntryParty
+      tags: [business]
+      parameters:
+        - { in: path, name: entryId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessEntryPartyUpdate" }
+      responses:
+        "200":
+          description: Entry with corrected party name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessEntry" }
+        "404":
+          description: Entry not found in the signed-in user's stores
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /business/entries/{entryId}/due-adjustments:
+    post:
+      operationId: createBusinessDueAdjustment
+      tags: [business]
+      parameters:
+        - { in: path, name: entryId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessDueAdjustmentInput" }
+      responses:
+        "200":
+          description: Entry with the recorded due adjustment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessEntry" }
+        "400":
+          description: Invalid or unbalanced due adjustment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "404":
+          description: Entry not found in the signed-in user's stores
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /business/parties:
+    patch:
+      operationId: updateStorePartyName
+      tags: [business]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StorePartyNameUpdate" }
+      responses:
+        "200":
+          description: Number of matching entries with the corrected party name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessPartyUpdateResult" }
+        "404":
+          description: Store or party not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /business/reports:
+    get:
+      operationId: getBusinessReport
+      tags: [business]
+      parameters:
+        - { in: query, name: storeId, required: true, schema: { type: integer } }
+        - { in: query, name: startDate, required: true, schema: { type: string } }
+        - { in: query, name: endDate, required: true, schema: { type: string } }
+        - { in: query, name: currency, required: true, schema: { type: string, enum: [INR, USD] } }
+      responses:
+        "200":
+          description: Exact account, transaction and GST report in a single currency
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessReport" }
+  /business/qr-options:
+    get:
+      operationId: listPaymentQrOptions
+      tags: [business]
+      responses:
+        "200":
+          description: Private payment destinations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PaymentQrOption" } }
+    post:
+      operationId: savePaymentQrOption
+      tags: [business]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentQrInput" }
+      responses:
+        "200":
+          description: Saved destination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentQrOption" }
+  /business/qr-options/{id}:
+    delete:
+      operationId: removePaymentQrOption
+      tags: [business]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Removed saved option, retaining issued bill snapshots
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+  /business/bills:
+    get:
+      operationId: listBusinessBills
+      tags: [business]
+      parameters:
+        - { in: query, name: storeId, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Frozen bills with current manually recorded settlement status
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/BusinessBill" } }
+    post:
+      operationId: issueBusinessBill
+      tags: [business]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessBillInput" }
+      responses:
+        "200":
+          description: Issued bill snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessBill" }
+  /business/bills/{billId}/share:
+    post:
+      operationId: createBusinessBillShare
+      tags: [business]
+      parameters:
+        - { in: path, name: billId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessBillShareInput" }
+      responses:
+        "200":
+          description: Public read-only bill link and customer message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessBillShareResponse" }
+    delete:
+      operationId: revokeBusinessBillShare
+      tags: [business]
+      parameters:
+        - { in: path, name: billId, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Public bill link revoked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+  /public/bills/{shareId}:
+    get:
+      operationId: getPublicBusinessBill
+      tags: [business]
+      parameters:
+        - { in: path, name: shareId, required: true, schema: { type: string, minLength: 40, maxLength: 50 } }
+      responses:
+        "200":
+          description: Read-only bill shared by its owner
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicBusinessBill" }
+        "404":
+          description: Link expired or unavailable
+  /public/bills/{shareId}/qr:
+    get:
+      operationId: getPublicBusinessBillQr
+      tags: [business]
+      parameters:
+        - { in: path, name: shareId, required: true, schema: { type: string, minLength: 40, maxLength: 50 } }
+      responses:
+        "200":
+          description: Payment QR image, only when the owner included it
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        "404":
+          description: Link or QR image unavailable
+  /public/bills/{shareId}/logo:
+    get:
+      operationId: getPublicBusinessBillLogo
+      tags: [business]
+      parameters:
+        - { in: path, name: shareId, required: true, schema: { type: string, minLength: 40, maxLength: 50 } }
+      responses:
+        "200":
+          description: Shop logo attached to the shared bill
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        "404":
+          description: Link or logo unavailable
+  /business/barcodes/{barcode}:
+    get:
+      operationId: getRememberedBarcode
+      tags: [business]
+      parameters:
+        - { in: path, name: barcode, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Remembered product or null; external lookups have no guaranteed coverage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BarcodeProduct" }
+    put:
+      operationId: rememberBarcode
+      tags: [business]
+      parameters:
+        - { in: path, name: barcode, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BarcodeProduct" }
+      responses:
+        "200":
+          description: Remembered privately for this user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BarcodeProduct" }
+  /feedback:
+    post:
+      operationId: sendFeedback
+      tags: [support]
+      summary: Email feedback to Cash Chatter support
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "200":
+          description: Feedback email accepted by the mail provider
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
+          description: Invalid feedback
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403":
+          description: Feedback must be submitted from the app's own origin
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Feedback submission limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Email delivery unavailable or unconfirmed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /healthz:
+    get:
+      security: []
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      security: []
+      operationId: login
+      tags: [auth]
+      summary: Sign in with mobile number and PIN, or begin account creation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Shared IP/mobile or per-account PIN attempt limit is active
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/pin/upgrade:
+    post:
+      security: []
+      operationId: upgradeLegacyPin
+      tags: [auth]
+      summary: Upgrade an existing four-digit PIN once to a six-digit PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LegacyPinUpgradeInput" }
+      responses:
+        "200":
+          description: PIN upgraded and signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401":
+          description: The old PIN could not be verified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: PIN attempt limit is active
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: The PIN was updated but a session could not be started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/register:
+    post:
+      security: []
+      operationId: register
+      tags: [auth]
+      summary: Create an account, optionally verifying an email address first
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationInput" }
+      responses:
+        "200":
+          description: Verification requested or account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RegistrationResult" }
+        "400":
+          description: Invalid registration data or verification code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: An account already exists for this mobile number
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "410":
+          description: Verification code expired
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many incorrect verification codes or email sends
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Verification email delivery unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/register/resend:
+    post:
+      security: []
+      operationId: resendRegistrationCode
+      tags: [auth]
+      summary: Send a replacement code for a pending email signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationCodeResendInput" }
+      responses:
+        "200":
+          description: Replacement verification code sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
+          description: Invalid mobile number or email address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "404":
+          description: No pending email verification exists
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Account already exists or no pending verification matches this address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Verification code cooldown or hourly send limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Verification email delivery unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/linked-identities:
+    get:
+      operationId: listLinkedIdentities
+      tags: [auth]
+      summary: List sign-ins linked to the current Cash Chatter account
+      responses:
+        "200":
+          description: Linked sign-in identities and verification status
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LinkedIdentity" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/linked-identities/{identityId}:
+    delete:
+      operationId: removeLinkedIdentity
+      tags: [auth]
+      summary: Remove a sign-in link without deleting Cash Chatter records
+      parameters:
+        - in: path
+          name: identityId
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Sign-in link removed
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "400":
+          description: Invalid linked sign-in ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "404":
+          description: Linked sign-in not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Another verified recovery method is required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/email:
+    get:
+      operationId: getAccountEmail
+      tags: [auth]
+      summary: Get the current account email and verification status
+      responses:
+        "200":
+          description: Account email status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountEmailState" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    delete:
+      operationId: removeAccountEmail
+      tags: [auth]
+      summary: Remove the signed-in user's optional account email
+      responses:
+        "200":
+          description: Account email removed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccountEmailState" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Another verified recovery method is required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/email-change/request:
+    post:
+      operationId: requestAccountEmailChange
+      tags: [auth]
+      summary: Send a verification code to a new account email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailChangeRequestInput" }
+      responses:
+        "200":
+          description: Verification code sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
+          description: Invalid email address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Email address is already in use or is already current
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Email verification send limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Email delivery unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/email-change/verify:
+    post:
+      operationId: verifyAccountEmailChange
+      tags: [auth]
+      summary: Verify the new address and update the signed-in account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailChangeVerifyInput" }
+      responses:
+        "200":
+          description: Account email updated; noticeStatus reports the previous-address notice result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmailChangeResult" }
+        "400":
+          description: Verification code is incorrect
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Email address is already in use
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "410":
+          description: Verification code expired
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many incorrect verification codes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/sessions:
+    get:
+      operationId: listAuthSessions
+      tags: [auth]
+      summary: List active sessions for the signed-in user
+      responses:
+        "200":
+          description: Active sessions belonging to the signed-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionDevicesResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/sessions/{deviceId}:
+    delete:
+      operationId: revokeAuthSession
+      tags: [auth]
+      summary: Sign out one of the user's other devices
+      parameters:
+        - in: path
+          name: deviceId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Device signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid device identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Device session not found for this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The current device cannot be signed out remotely
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/change-pin:
+    post:
+      operationId: changePin
+      tags: [auth]
+      summary: Change or reset a PIN while signed in using the current PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinChangeInput" }
+      responses:
+        "200":
+          description: PIN changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "401":
+          description: Current PIN is incorrect or user is not signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Shared IP/mobile or per-account PIN attempt limit is active
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/pin-recovery/request:
+    post:
+      security: []
+      operationId: requestPinRecovery
+      tags: [auth]
+      summary: Request a recovery code for a previously verified account email
+      description: Always returns a generic response. A code is sent only when the mobile number and email match a verified email on an existing account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinRecoveryRequestInput" }
+      responses:
+        "200":
+          description: Generic recovery request response
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
+          description: Invalid mobile number or email
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/pin-recovery/verify:
+    post:
+      security: []
+      operationId: completePinRecovery
+      tags: [auth]
+      summary: Reset an existing account PIN using its verified email recovery code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinRecoveryVerificationInput" }
+      responses:
+        "200":
+          description: PIN reset, prior sessions revoked, and a new session established
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PinRecoveryCompleteResponse" }
+        "400":
+          description: Invalid request or incorrect recovery code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "410":
+          description: Recovery code expired
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many incorrect codes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/clerk-session:
+    post:
+      security: []
+      operationId: exchangeClerkSession
+      tags: [auth]
+      summary: Exchange a verified Clerk sign-in for a Cash Chatter session
+      description: Requires an authenticated Clerk session. Unlinked identities are asked to link or create a Cash Chatter account.
+      responses:
+        "200":
+          description: Existing Cash Chatter session established or account linking required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClerkSessionResponse" }
+        "401":
+          description: Clerk sign-in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/clerk-link:
+    post:
+      security: []
+      operationId: linkClerkIdentity
+      tags: [auth]
+      summary: Link a verified Clerk identity to an existing account or create a new one
+      description: Requires an authenticated Clerk session and an exactly six-digit PIN.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClerkLinkInput" }
+      responses:
+        "200":
+          description: Account linked or created and Cash Chatter session established
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          description: Clerk sign-in or PIN verification required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: Account is already linked or mobile number is already in use
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/clerk-reset-pin:
+    post:
+      security: []
+      operationId: resetPinWithLinkedIdentity
+      tags: [auth]
+      summary: Reset an account PIN using an already-linked email or Google identity
+      description: Requires a signed-in Clerk identity already linked to the existing Cash Chatter account. Resets the existing account and revokes all Cash Chatter sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PinRecoveryResetInput" }
+      responses:
+        "200":
+          description: PIN reset and all sessions revoked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
+          description: New PIN must be exactly six digits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401":
+          description: Clerk identity authentication required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "403":
+          description: Clerk identity is not linked to a Cash Chatter account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stores:
+    get:
+      operationId: listStores
+      tags: [stores]
+      summary: List user's stores
+      responses:
+        "200":
+          description: List of stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+    post:
+      operationId: createStore
+      tags: [stores]
+      summary: Create a new store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreInput"
+      responses:
+        "201":
+          description: Store created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+
+  /stores/{storeId}:
+    patch:
+      operationId: updateStore
+      tags: [stores]
+      summary: Update store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreUpdate"
+      responses:
+        "200":
+          description: Updated store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+
+  /stores/archived:
+    get:
+      operationId: listArchivedStores
+      tags: [stores]
+      summary: List archived stores
+      responses:
+        "200":
+          description: Archived stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+
+  /stores/{storeId}/archive:
+    post:
+      operationId: archiveStore
+      tags: [stores]
+      summary: Archive a store without deleting its data
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Archived store
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /stores/{storeId}/restore:
+    post:
+      operationId: restoreStore
+      tags: [stores]
+      summary: Restore an archived store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Restored store
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /stores/{storeId}/categories:
+    get:
+      operationId: listCategories
+      tags: [stores]
+      summary: List built-in and store-specific categories
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+    post:
+      operationId: createCategory
+      tags: [stores]
+      summary: Add a custom category to a store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryInput" }
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+  /stores/{storeId}/categories/{categoryId}:
+    patch:
+      operationId: updateCategory
+      tags: [stores]
+      summary: Rename a category without changing its ledger references
+      parameters:
+        - { in: path, name: storeId, required: true, schema: { type: integer } }
+        - { in: path, name: categoryId, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryUpdate" }
+      responses:
+        "200":
+          description: Updated category
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "404":
+          description: Category not found in the signed-in user's store
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /stores/{storeId}/settings:
+    patch:
+      operationId: updateStoreSettings
+      tags: [stores]
+      summary: Update store contact, address, and logo settings
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StoreSettingsUpdate" }
+      responses:
+        "200":
+          description: Store settings updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /stores/{storeId}/ledger-settings:
+    patch:
+      operationId: updateLedgerSettings
+      tags: [stores]
+      summary: Set the opening cash balance before the first recorded entry
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LedgerOpeningBalanceInput" }
+      responses:
+        "200":
+          description: Store opening balance updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /ledger/statement:
+    get:
+      operationId: getLedgerStatement
+      tags: [entries]
+      summary: Balanced cash ledger and opening/closing balances for a store period
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+      responses:
+        "200":
+          description: Ledger lines contain balanced debit/credit pairs and a cash running balance
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerStatement" }
+
+  /ledger/financial-year:
+    get:
+      operationId: getFinancialYearLedger
+      tags: [entries]
+      summary: Get a complete Indian financial-year ledger (April 1 through March 31)
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: startYear
+          in: query
+          required: true
+          schema:
+            {
+              type: integer,
+              minimum: 1900,
+              maximum: 9998,
+              description: Calendar year in which the financial year begins,
+            }
+      responses:
+        "200":
+          description: Ledger for FY startYear through the following March 31
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LedgerStatement" }
+
+  /ledger/export.csv:
+    get:
+      operationId: exportLedgerCsv
+      tags: [entries]
+      summary: Export accounting ledger CSV with date, particulars, voucher, debit, credit and balance
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+      responses:
+        "200":
+          description: UTF-8 accounting CSV
+          content:
+            text/csv:
+              schema: { type: string }
+
+  /reports/gst:
+    get:
+      operationId: getGstSummary
+      tags: [entries]
+      summary: GST collected on invoices issued during the selected India-local period, explicit GST paid, and net liability
+      description: Informational estimate only, not a GST return or tax filing. Collected GST uses invoice.createdAt interpreted in Asia/Kolkata; paid GST uses entry date and explicit taxPaid only, never inferred from Invest.
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: GST summary for the owned store(s)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GstSummary" }
+
+  /entries/{entryId}/audit:
+    get:
+      operationId: getEntryAudit
+      tags: [entries]
+      summary: View immutable create/edit/delete history for an owned entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Audit events (also available after entry deletion)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EntryAudit" }
+
+  /audit/deleted:
+    get:
+      operationId: listDeletedEntryAudit
+      tags: [entries]
+      summary: List recently deleted entries with actor and deletion time
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: Deleted entry audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EntryAudit" }
+
+  /analytics/stores:
+    get:
+      operationId: getStoreComparison
+      tags: [entries]
+      summary: Compare all or selected stores for a date range
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Per-store invest, profit and net totals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/StoreComparison" }
+
+  /reports/summary:
+    get:
+      operationId: getPeriodReport
+      tags: [entries]
+      summary: Totals, category and payment breakdown for a date range
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string }
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Period report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PeriodReport" }
+
+  /reports/export.csv:
+    get:
+      operationId: exportPeriodReportCsv
+      tags: [entries]
+      summary: Download a CSV period report
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string }
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: CSV report including totals, category breakdown, and payment modes
+          content:
+            text/csv:
+              schema: { type: string }
+
+  /analytics/profit-trend:
+    get:
+      operationId: getProfitTrend
+      tags: [entries]
+      summary: Profit trend and current versus previous month comparison
+      parameters:
+        - name: granularity
+          in: query
+          required: true
+          schema: { type: string, enum: [day, week, month] }
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: startDate
+          in: query
+          required: false
+          schema: { type: string }
+        - name: endDate
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Profit points and month comparison
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfitTrend" }
+
+  /entries/{entryId}/invoices:
+    post:
+      operationId: createInvoice
+      tags: [entries]
+      summary: Create an invoice snapshot for an owned entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InvoiceInput" }
+      responses:
+        "200":
+          description: Existing invoice returned for an idempotent retry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invoice" }
+        "201":
+          description: Invoice
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invoice" }
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [entries]
+      summary: List invoices for one or all owned stores
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Invoice" }
+
+  /reminders/preferences:
+    get:
+      operationId: getReminderPreferences
+      tags: [entries]
+      summary: Get daily reminder preference
+      responses:
+        "200":
+          description: Reminder preference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReminderPreferences" }
+    put:
+      operationId: updateReminderPreferences
+      tags: [entries]
+      summary: Configure daily reminder time and timezone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReminderPreferencesInput" }
+      responses:
+        "200":
+          description: Updated preference
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReminderPreferences" }
+
+  /reminders/due:
+    get:
+      operationId: getDueReminders
+      tags: [entries]
+      summary: Check today's missing-entry and recurring-expense reminders
+      responses:
+        "200":
+          description: Reminder status; this API does not send push notifications
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReminderDueResponse" }
+
+  /cron/daily-reminders:
+    post:
+      operationId: runDailyRemindersCron
+      tags: [entries]
+      summary: Send daily summaries or no-entry reminders for due stores
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema: { type: string, minLength: 32 }
+      responses:
+        "200":
+          description: Reminder run completed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DailyReminderCronResponse" }
+        "401":
+          description: Cron secret is invalid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Cron secret is not configured or one or more emails failed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DailyReminderCronResponse" }
+
+  /stores/{storeId}/recurring-expenses:
+    get:
+      operationId: listRecurringExpenses
+      tags: [stores]
+      summary: List recurring expenses
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Recurring expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RecurringExpense" }
+    post:
+      operationId: createRecurringExpense
+      tags: [stores]
+      summary: Create a recurring expense
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecurringExpenseInput" }
+      responses:
+        "201":
+          description: Recurring expense created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecurringExpense" }
+
+  /recurring-expenses/{expenseId}:
+    delete:
+      operationId: deleteRecurringExpense
+      tags: [stores]
+      summary: Deactivate a recurring expense without deleting its history
+      parameters:
+        - name: expenseId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deactivated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+
+  /entries:
+    get:
+      operationId: listEntries
+      tags: [entries]
+      summary: List entries for a store and date
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            description: ISO date string YYYY-MM-DD, defaults to today
+        - name: startDate
+          in: query
+          required: false
+          schema: { type: string }
+        - name: endDate
+          in: query
+          required: false
+          schema: { type: string }
+        - name: categoryId
+          in: query
+          required: false
+          schema: { type: integer }
+        - name: uncategorized
+          in: query
+          required: false
+          schema: { type: boolean }
+        - name: paymentMethod
+          in: query
+          required: false
+          schema: { type: string }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum:
+                [date, store, invest, profit, total, paymentMethod, category],
+            }
+        - name: sortOrder
+          in: query
+          required: false
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: List of entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Entry"
+    post:
+      operationId: createEntry
+      tags: [entries]
+      summary: Create a new cashbook entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryInput"
+      responses:
+        "201":
+          description: Entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entry"
+
+  /entries/{entryId}:
+    patch:
+      operationId: updateEntry
+      tags: [entries]
+      summary: Update an entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryUpdate"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entry"
+    delete:
+      operationId: deleteEntry
+      tags: [entries]
+      summary: Delete an entry
+      parameters:
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /entries/monthly:
+    get:
+      operationId: getMonthlyAnalytics
+      tags: [entries]
+      summary: Get daily breakdown for a month
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+            description: Month 1-12
+      responses:
+        "200":
+          description: Monthly analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyAnalytics"
+
+  /entries/yearly:
+    get:
+      operationId: getYearlyAnalytics
+      tags: [entries]
+      summary: Get monthly breakdown for a year
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Yearly analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YearlyAnalytics"
+
+  /entries/summary:
+    get:
+      operationId: getDailySummary
+      tags: [entries]
+      summary: Get daily turnover summary for a store
+      parameters:
+        - name: storeId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            description: ISO date YYYY-MM-DD, defaults to today
+      responses:
+        "200":
+          description: Daily summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySummary"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /storage/public-objects/{filePath}:
+    get:
+      security: []
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content streamed.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve a private object entity
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content streamed.
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+  schemas:
+    BusinessPreferences:
+      type: object
+      properties:
+        currency: { type: string, enum: [INR, USD], default: INR }
+        gstEnabled: { type: boolean, default: false }
+        gstPromptSeen: { type: boolean, default: false }
+        addPaymentQr: { type: boolean, default: false }
+    BusinessPaymentInput:
+      type: object
+      required: [amount, date, paymentMethod, requestId]
+      properties:
+        amount: { type: number, minimum: 0.01, maximum: 999999999 }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        paymentMethod: { type: string, enum: [Cash, UPI, Card, Bank] }
+        requestId: { type: string, minLength: 8, maxLength: 100 }
+    BusinessEntryInput:
+      type: object
+      required: [storeId, description, date, amount, type, currency, paymentMethod, requestId]
+      properties:
+        entryId: { type: integer }
+        storeId: { type: integer }
+        description: { type: string, minLength: 1, maxLength: 2000 }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        amount: { type: number, minimum: 0, maximum: 999999999 }
+        amountPaid: { type: number, minimum: 0, maximum: 999999999 }
+        type: { type: string, enum: [income, expense] }
+        currency: { type: string, enum: [INR, USD] }
+        paymentMethod: { type: string, enum: [Cash, UPI, Card, Bank, Credit] }
+        party: { type: string, maxLength: 200 }
+        partyPhone: { type: string, maxLength: 30 }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: "#/components/schemas/BusinessEntryItemInput" }
+        categoryId: { type: [integer, "null"] }
+        imageUrl: { type: [string, "null"] }
+        gstApplicable: { type: boolean }
+        gstRate: { type: [number, "null"], minimum: 0, maximum: 100 }
+        amountType: { type: string, enum: [inclusive, exclusive] }
+        interstate: { type: boolean }
+        partyGstin: { type: string, maxLength: 15 }
+        dueDate: { type: [string, "null"] }
+        scanned: { type: boolean }
+        scanKind: { type: string, enum: [receipt, barcode, upi, einvoice, text] }
+        scanNote: { type: string, maxLength: 4000 }
+        needsReview: { type: boolean }
+        dateConfirmed: { type: boolean }
+        amountConfirmed: { type: boolean }
+        requestId: { type: string, minLength: 8, maxLength: 100 }
+    BusinessEntryItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 300 }
+        quantity: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
+        unitPrice: { type: number, minimum: 0, maximum: 999999999 }
+        gstRate: { type: number, minimum: 0, maximum: 100 }
+    BusinessEntry:
+      allOf:
+        - $ref: "#/components/schemas/BusinessEntryInput"
+        - type: object
+          required: [id, taxableValue, gstAmount, totalAmount, amountPaid, amountDue, cgst, sgst, igst, payments, dueAdjustments]
+          properties:
+            id: { type: integer }
+            taxableValue: { type: number }
+            gstAmount: { type: number }
+            totalAmount: { type: number }
+            amountPaid: { type: number }
+            amountDue: { type: number }
+            cgst: { type: number }
+            sgst: { type: number }
+            igst: { type: number }
+            voucherNumber: { type: string }
+            legacy: { type: boolean }
+            legacyIncome: { type: number }
+            legacyExpense: { type: number }
+            payments: { type: array, items: { $ref: "#/components/schemas/BusinessPaymentInput" } }
+            dueAdjustments: { type: array, items: { $ref: "#/components/schemas/BusinessDueAdjustment" } }
+    BusinessEntryPartyUpdate:
+      type: object
+      required: [party]
+      properties:
+        party: { type: string, minLength: 1, maxLength: 200 }
+    BusinessDueAdjustment:
+      type: object
+      required: [amount, date, reason, requestId]
+      properties:
+        amount: { type: number, minimum: -999999999, maximum: 999999999 }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+        requestId: { type: string, minLength: 8, maxLength: 100 }
+    BusinessDueAdjustmentInput:
+      type: object
+      required: [amount, date, reason, requestId]
+      properties:
+        amount: { type: number, minimum: -999999999, maximum: 999999999 }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        reason: { type: string, minLength: 3, maxLength: 300 }
+        requestId: { type: string, minLength: 8, maxLength: 100 }
+    StorePartyNameUpdate:
+      type: object
+      required: [storeId, type, oldName, newName]
+      properties:
+        storeId: { type: integer }
+        type: { type: string, enum: [customer, supplier] }
+        oldName: { type: string, minLength: 1, maxLength: 200 }
+        newName: { type: string, minLength: 1, maxLength: 200 }
+    BusinessPartyUpdateResult:
+      type: object
+      required: [updatedEntries]
+      properties:
+        updatedEntries: { type: integer, minimum: 0 }
+    BusinessReportRow:
+      type: object
+      additionalProperties: true
+    BusinessReport:
+      type: object
+      required: [storeId, shopName, currency, startDate, endDate, generatedAt, summary, entries, transactions, journal, categories, parties, monthly, gstRates]
+      properties:
+        storeId: { type: integer }
+        shopName: { type: string }
+        currency: { type: string, enum: [INR, USD] }
+        startDate: { type: string }
+        endDate: { type: string }
+        generatedAt: { type: string }
+        summary: { $ref: "#/components/schemas/BusinessReportRow" }
+        entries: { type: array, items: { $ref: "#/components/schemas/BusinessEntry" } }
+        transactions: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+        journal: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+        categories: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+        parties: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+        monthly: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+        gstRates: { type: array, items: { $ref: "#/components/schemas/BusinessReportRow" } }
+    PaymentQrInput:
+      type: object
+      required: [label, kind, value]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 100 }
+        kind: { type: string, enum: [upi, image, link] }
+        value: { type: string, minLength: 1, maxLength: 2000 }
+    PaymentQrSnapshot:
+      type: object
+      required: [label, kind, value]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 100 }
+        kind: { type: string, enum: [upi, image, link] }
+        value: { type: string, minLength: 1, maxLength: 2000 }
+    DocumentLineItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description: { type: string, minLength: 1, maxLength: 300 }
+        quantity: { type: number, minimum: 0.001, maximum: 1000000, multipleOf: 0.001 }
+        unitPrice: { type: number, minimum: 0, maximum: 999999999, multipleOf: 0.01 }
+    DocumentLineItem:
+      allOf:
+        - $ref: "#/components/schemas/DocumentLineItemInput"
+        - type: object
+          required: [lineTotal]
+          properties:
+            lineTotal: { type: number, minimum: 0, maximum: 999999999 }
+    PaymentQrOption:
+      allOf:
+        - $ref: "#/components/schemas/PaymentQrInput"
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    BusinessBillInput:
+      type: object
+      required: [entryId, customerName, addPaymentQr, requestId, items]
+      properties:
+        entryId: { type: integer }
+        customerName: { type: string, minLength: 1, maxLength: 200 }
+        tip: { type: number, minimum: 0, maximum: 999999 }
+        addPaymentQr: { type: boolean }
+        qrOptionId: { type: integer }
+        items: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/DocumentLineItemInput" } }
+        thankYou: { type: string, maxLength: 500 }
+        requestId: { type: string, minLength: 8, maxLength: 100 }
+    BusinessBill:
+      type: object
+      required: [id, entryId, storeId, number, snapshot, amountPaidNow, amountDueNow]
+      properties:
+        id: { type: integer }
+        entryId: { type: integer }
+        storeId: { type: integer }
+        number: { type: string }
+        snapshot: { $ref: "#/components/schemas/BusinessReportRow" }
+        amountPaidNow: { type: number }
+        amountDueNow: { type: number }
+        publicShare:
+          type: [object, "null"]
+          required: [url, includePaymentQr]
+          properties:
+            url: { type: string, format: uri }
+            includePaymentQr: { type: boolean }
+    BusinessBillShareInput:
+      type: object
+      required: [includePaymentQr]
+      properties:
+        includePaymentQr: { type: boolean }
+    BusinessBillShareResponse:
+      type: object
+      required: [url, includePaymentQr, messageText]
+      properties:
+        url: { type: string, format: uri }
+        includePaymentQr: { type: boolean }
+        messageText: { type: string }
+    PublicBusinessBill:
+      type: object
+      required: [storeName, customerName, number, date, currency, description, items, totalAmount, amountPaid, amountDue, messageText]
+      properties:
+        storeName: { type: string }
+        storeAddress: { type: [string, "null"] }
+        storeContact: { type: [string, "null"] }
+        storeLogoPath: { type: [string, "null"] }
+        storeLogoUrl: { type: [string, "null"], format: uri }
+        customerName: { type: string }
+        number: { type: string }
+        date: { type: string, format: date }
+        currency: { type: string, enum: [INR, USD] }
+        description: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/DocumentLineItem" } }
+        subtotal: { type: number }
+        gstApplicable: { type: boolean }
+        gstRate: { type: [number, "null"] }
+        gstAmount: { type: number }
+        totalAmount: { type: number }
+        amountPaid: { type: number }
+        amountDue: { type: number }
+        paymentMethod: { type: string }
+        thankYou: { type: string }
+        includePaymentQr: { type: boolean }
+        qrKind: { type: [string, "null"], enum: [upi, image, link, null] }
+        qrLabel: { type: [string, "null"] }
+        qrValue: { type: [string, "null"] }
+        qrDestination: { type: [string, "null"] }
+        qrImageUrl: { type: [string, "null"], format: uri }
+        paymentLink: { type: [string, "null"] }
+        messageText: { type: string }
+    BarcodeProduct:
+      type: object
+      properties:
+        name: { type: string, maxLength: 300 }
+        price: { type: number, minimum: 0, maximum: 999999999 }
+        currency: { type: string, enum: [INR, USD] }
+    FeedbackInput:
+      type: object
+      required: [mood]
+      properties:
+        mood:
+          type: string
+          enum: [happy, sad, confused, angry]
+        message:
+          type: string
+          maxLength: 3000
+        replyEmail:
+          type: string
+          format: email
+          maxLength: 254
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    PinRecoveryCompleteResponse:
+      type: object
+      required: [message, user]
+      properties:
+        message:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    SessionDevice:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        deviceName:
+          type: string
+        isCurrent:
+          type: boolean
+        createdAt:
+          type: [string, "null"]
+          format: date-time
+        lastSeenAt:
+          type: [string, "null"]
+          format: date-time
+      required: [deviceId, deviceName, isCurrent, createdAt, lastSeenAt]
+
+    SessionDevicesResponse:
+      type: array
+      items:
+        $ref: "#/components/schemas/SessionDevice"
+
+    LoginInput:
+      type: object
+      required: [mobile, pin]
+      properties:
+        mobile:
+          type: string
+        pin:
+          type: string
+          pattern: "^\\d{6}$"
+
+    LegacyPinUpgradeInput:
+      type: object
+      required: [mobile, oldPin, newPin]
+      properties:
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        oldPin:
+          type: string
+          pattern: "^\\d{4}$"
+        newPin:
+          type: string
+          pattern: "^\\d{6}$"
+
+    RegistrationInput:
+      type: object
+      required: [mobile, pin]
+      properties:
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        pin:
+          type: string
+          pattern: "^\\d{6}$"
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        verificationCode:
+          type: string
+          pattern: "^\\d{6}$"
+
+    RegistrationCodeResendInput:
+      type: object
+      required: [mobile, email]
+      properties:
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        email:
+          type: string
+          format: email
+          maxLength: 254
+
+    RegistrationResult:
+      type: object
+      required:
+        [
+          user,
+          isNewUser,
+          requiresConfirmation,
+          verificationRequired,
+          verificationSkipped,
+        ]
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+        isNewUser:
+          type: boolean
+        requiresConfirmation:
+          type: boolean
+        verificationRequired:
+          type: boolean
+        verificationSkipped:
+          type: boolean
+
+    PinChangeInput:
+      type: object
+      required: [currentPin, newPin]
+      properties:
+        currentPin: { type: string, pattern: "^\\d{6}$" }
+        newPin: { type: string, pattern: "^\\d{6}$" }
+
+    PinRecoveryRequestInput:
+      type: object
+      required: [mobile, email]
+      properties:
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        email:
+          type: string
+          format: email
+          maxLength: 254
+
+    PinRecoveryVerificationInput:
+      type: object
+      required: [mobile, verificationCode, newPin]
+      properties:
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        verificationCode:
+          type: string
+          pattern: "^\\d{6}$"
+        newPin:
+          type: string
+          pattern: "^\\d{6}$"
+
+    PinRecoveryResetInput:
+      type: object
+      required: [newPin]
+      properties:
+        newPin:
+          type: string
+          pattern: "^\\d{6}$"
+
+    ClerkLinkInput:
+      type: object
+      required: [mode, mobile, pin]
+      properties:
+        mode:
+          type: string
+          enum: [link, create]
+        mobile:
+          type: string
+          pattern: "^\\d{10}$"
+        pin:
+          type: string
+          pattern: "^\\d{6}$"
+
+    ClerkSessionResponse:
+      type: object
+      required: [linked, user]
+      properties:
+        linked:
+          type: boolean
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+
+    User:
+      type: object
+      required: [id, mobile]
+      properties:
+        id:
+          type: integer
+        mobile:
+          type: string
+
+    AccountEmailState:
+      type: object
+      required: [email, emailVerifiedAt, pendingEmail]
+      properties:
+        email:
+          type: ["string", "null"]
+          format: email
+        emailVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        pendingEmail:
+          type: ["string", "null"]
+          format: email
+
+    LinkedIdentity:
+      type: object
+      required: [id, email, emailVerified, googleEmail, googleVerified, status, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: ["string", "null"]
+          format: email
+        emailVerified:
+          type: boolean
+        googleEmail:
+          type: ["string", "null"]
+          format: email
+        googleVerified:
+          type: boolean
+        status:
+          type: string
+          enum: [linked, unavailable]
+        createdAt:
+          type: string
+          format: date-time
+
+    EmailChangeRequestInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+
+    EmailChangeVerifyInput:
+      type: object
+      required: [email, verificationCode]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        verificationCode:
+          type: string
+          pattern: "^\\d{6}$"
+
+    EmailChangeResult:
+      type: object
+      required: [email, emailVerifiedAt, noticeStatus]
+      properties:
+        email:
+          type: string
+          format: email
+        emailVerifiedAt:
+          type: string
+          format: date-time
+        noticeStatus:
+          type: string
+          enum: [sent, failed, not_needed]
+
+    AuthResponse:
+      type: object
+      required: [user, isNewUser, requiresConfirmation]
+      properties:
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+        isNewUser:
+          type: boolean
+        requiresConfirmation:
+          type: boolean
+
+    Store:
+      type: object
+      required:
+        [id, name, userId, createdAt, invoiceCounter, openingBalance, archived]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        userId:
+          type: integer
+        createdAt:
+          type: string
+        address: { type: [string, "null"] }
+        contact: { type: [string, "null"] }
+        logoPath: { type: [string, "null"] }
+        invoiceCounter: { type: integer }
+        openingBalance: { type: number }
+        archived: { type: boolean }
+
+    LedgerOpeningBalanceInput:
+      type: object
+      required: [openingBalance]
+      properties:
+        openingBalance:
+          { type: number, minimum: -999999999999, maximum: 999999999999 }
+
+    StoreInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    StoreUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+
+    Entry:
+      type: object
+      required:
+        [
+          id,
+          storeId,
+          description,
+          invest,
+          profit,
+          total,
+          paymentMethod,
+          date,
+          createdAt,
+          updatedAt,
+          categoryId,
+          taxPaid,
+          voucherNumber,
+        ]
+      properties:
+        id:
+          type: integer
+        storeId:
+          type: integer
+        description:
+          type: string
+        invest:
+          type: number
+        profit:
+          type: number
+        total:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [Cash, UPI, Bank]
+        date:
+          type: string
+        imageUrl:
+          type: [string, "null"]
+        categoryId: { type: [integer, "null"] }
+        taxPaid:
+          {
+            type: [number, "null"],
+            description: Explicitly entered GST paid included within Invest; never inferred,
+          }
+        voucherNumber:
+          {
+            type: [string, "null"],
+            description: Immutable VCH-YYYY-NNNN number,
+          }
+        storeName: { type: string }
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    EntryInput:
+      type: object
+      required: [storeId, description, invest, profit, paymentMethod]
+      properties:
+        storeId:
+          type: integer
+        description:
+          type: string
+        invest:
+          type: number
+          minimum: 0
+        profit:
+          type: number
+          minimum: 0
+        paymentMethod:
+          type: string
+          enum: [Cash, UPI, Bank]
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        imageUrl:
+          type: [string, "null"]
+        categoryId: { type: [integer, "null"] }
+        taxPaid: { type: [number, "null"], minimum: 0 }
+
+    EntryUpdate:
+      type: object
+      properties:
+        description:
+          type: string
+        invest:
+          type: number
+          minimum: 0
+        profit:
+          type: number
+          minimum: 0
+        paymentMethod:
+          type: string
+          enum: [Cash, UPI, Bank]
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        imageUrl:
+          type: [string, "null"]
+        categoryId: { type: [integer, "null"] }
+        taxPaid: { type: [number, "null"], minimum: 0 }
+
+    LedgerLine:
+      type: object
+      required:
+        [date, particulars, voucherNumber, account, debit, credit, balance]
+      properties:
+        date: { type: string }
+        particulars: { type: string }
+        voucherNumber: { type: string }
+        account: { type: string }
+        debit: { type: number }
+        credit: { type: number }
+        balance: { type: number }
+
+    LedgerStatement:
+      type: object
+      required:
+        [
+          storeId,
+          startDate,
+          endDate,
+          openingBalance,
+          inflows,
+          outflows,
+          closingBalance,
+          lines,
+        ]
+      properties:
+        storeId: { type: integer }
+        startDate: { type: string }
+        endDate: { type: string }
+        openingBalance: { type: number }
+        inflows: { type: number }
+        outflows: { type: number }
+        closingBalance: { type: number }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/LedgerLine" }
+
+    EntryAudit:
+      type: object
+      required:
+        [
+          id,
+          entryId,
+          storeId,
+          actorUserId,
+          action,
+          voucherNumber,
+          entryDescription,
+          oldValues,
+          newValues,
+          createdAt,
+        ]
+      properties:
+        id: { type: integer }
+        entryId: { type: integer }
+        storeId: { type: integer }
+        actorUserId: { type: integer }
+        action:
+          {
+            type: string,
+            enum: [created, updated, deleted, imported],
+            description: Imported marks a baseline snapshot added during legacy voucher backfill,
+            not an edit,
+          }
+        voucherNumber: { type: [string, "null"] }
+        entryDescription: { type: string }
+        oldValues: { type: [object, "null"], additionalProperties: true }
+        newValues: { type: [object, "null"], additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+
+    GstSummary:
+      type: object
+      required:
+        [
+          startDate,
+          endDate,
+          taxCollected,
+          taxPaid,
+          netLiability,
+          informationalOnly,
+          taxCollectedBasis,
+        ]
+      properties:
+        startDate: { type: string }
+        endDate: { type: string }
+        taxCollected: { type: number }
+        taxPaid: { type: number }
+        netLiability: { type: number }
+        informationalOnly: { type: boolean, enum: [true] }
+        taxCollectedBasis:
+          { type: string, enum: [invoice_created_at_Asia/Kolkata] }
+        stores:
+          type: array
+          items:
+            type: object
+            required: [storeId, storeName, taxCollected, taxPaid, netLiability]
+            properties:
+              storeId: { type: integer }
+              storeName: { type: string }
+              taxCollected: { type: number }
+              taxPaid: { type: number }
+              netLiability: { type: number }
+
+    PeriodTotals:
+      type: object
+      required:
+        [
+          invest,
+          revenue,
+          profit,
+          net,
+          openingBalance,
+          closingBalance,
+          byCash,
+          byUpi,
+          byBank,
+          entryCount,
+        ]
+      properties:
+        invest:
+          type: number
+        revenue:
+          type: number
+        profit:
+          type: number
+        net:
+          type: number
+        openingBalance:
+          type: number
+        closingBalance:
+          type: number
+        byCash:
+          type: number
+        byUpi:
+          type: number
+        byBank:
+          type: number
+        entryCount:
+          type: integer
+
+    DailyStat:
+      type: object
+      required:
+        [
+          date,
+          invest,
+          revenue,
+          profit,
+          total,
+          byCash,
+          byUpi,
+          byBank,
+          entryCount,
+        ]
+      properties:
+        date:
+          type: string
+        invest:
+          type: number
+        revenue:
+          type: number
+        profit:
+          type: number
+        total:
+          type: number
+        byCash:
+          type: number
+        byUpi:
+          type: number
+        byBank:
+          type: number
+        entryCount:
+          type: integer
+
+    MonthStat:
+      type: object
+      required:
+        [
+          month,
+          year,
+          invest,
+          revenue,
+          profit,
+          total,
+          byCash,
+          byUpi,
+          byBank,
+          entryCount,
+        ]
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        invest:
+          type: number
+        revenue:
+          type: number
+        profit:
+          type: number
+        total:
+          type: number
+        byCash:
+          type: number
+        byUpi:
+          type: number
+        byBank:
+          type: number
+        entryCount:
+          type: integer
+
+    MonthlyAnalytics:
+      type: object
+      required: [year, month, days, totals]
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStat"
+        totals:
+          $ref: "#/components/schemas/PeriodTotals"
+
+    YearlyAnalytics:
+      type: object
+      required: [year, months, totals]
+      properties:
+        year:
+          type: integer
+        months:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthStat"
+        totals:
+          $ref: "#/components/schemas/PeriodTotals"
+
+    DailySummary:
+      type: object
+      required:
+        [
+          date,
+          totalInvest,
+          totalRevenue,
+          totalProfit,
+          totalNet,
+          openingBalance,
+          closingBalance,
+          byCash,
+          byUpi,
+          byBank,
+          entryCount,
+        ]
+      properties:
+        date:
+          type: string
+        totalInvest:
+          type: number
+        totalRevenue:
+          type: number
+        totalProfit:
+          type: number
+        totalNet:
+          type: number
+        openingBalance:
+          type: number
+        closingBalance:
+          type: number
+        byCash:
+          type: number
+        byUpi:
+          type: number
+        byBank:
+          type: number
+        entryCount:
+          type: integer
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+
+    StoreSettingsUpdate:
+      type: object
+      properties:
+        address: { type: [string, "null"] }
+        contact: { type: [string, "null"] }
+        logoPath: { type: [string, "null"] }
+
+    Category:
+      type: object
+      required: [id, name, builtIn]
+      properties:
+        id: { type: [integer, "null"] }
+        name: { type: string }
+        builtIn: { type: boolean }
+    CategoryInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+    CategoryUpdate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+
+    StoreComparison:
+      type: object
+      required:
+        [
+          storeId,
+          storeName,
+          invest,
+          revenue,
+          profit,
+          openingBalance,
+          net,
+          entryCount,
+        ]
+      properties:
+        storeId: { type: integer }
+        storeName: { type: string }
+        invest: { type: number }
+        revenue: { type: number }
+        profit: { type: number }
+        openingBalance: { type: number }
+        net: { type: number }
+        entryCount: { type: integer }
+
+    CategoryTotal:
+      type: object
+      required: [categoryId, name, invest, revenue, profit, total, entryCount]
+      properties:
+        categoryId: { type: [integer, "null"] }
+        name: { type: string }
+        invest: { type: number }
+        revenue: { type: number }
+        profit: { type: number }
+        total: { type: number }
+        entryCount: { type: integer }
+    PaymentTotal:
+      type: object
+      required: [paymentMethod, invest, revenue, profit, total, entryCount]
+      properties:
+        paymentMethod: { type: string }
+        invest: { type: number }
+        revenue: { type: number }
+        profit: { type: number }
+        total: { type: number }
+        entryCount: { type: integer }
+    PeriodReport:
+      type: object
+      required:
+        [
+          startDate,
+          endDate,
+          openingBalance,
+          invest,
+          revenue,
+          profit,
+          closingBalance,
+          total,
+          entryCount,
+          categories,
+          paymentModes,
+        ]
+      properties:
+        startDate: { type: string }
+        endDate: { type: string }
+        openingBalance: { type: number }
+        invest: { type: number }
+        revenue: { type: number }
+        profit: { type: number }
+        closingBalance: { type: number }
+        total: { type: number }
+        entryCount: { type: integer }
+        categories:
+          type: array
+          items: { $ref: "#/components/schemas/CategoryTotal" }
+        paymentModes:
+          type: array
+          items: { $ref: "#/components/schemas/PaymentTotal" }
+    ProfitPoint:
+      type: object
+      required: [period, profit]
+      properties:
+        period: { type: string }
+        profit: { type: number }
+    ProfitTrend:
+      type: object
+      required:
+        [
+          granularity,
+          points,
+          currentMonthProfit,
+          previousMonthProfit,
+          changePercent,
+          currentMonthEntryCount,
+          previousMonthEntryCount,
+        ]
+      properties:
+        granularity: { type: string }
+        points:
+          type: array
+          items: { $ref: "#/components/schemas/ProfitPoint" }
+        currentMonthProfit: { type: number }
+        previousMonthProfit: { type: number }
+        changePercent: { type: [number, "null"] }
+        currentMonthEntryCount: { type: integer }
+        previousMonthEntryCount: { type: integer }
+
+    InvoiceInput:
+      type: object
+      required: [customerName, items]
+      properties:
+        customerName: { type: string, minLength: 1 }
+        customerPhone: { type: [string, "null"] }
+        taxRate: { type: [number, "null"], minimum: 0, maximum: 100, multipleOf: 0.001 }
+        qrOptionId: { type: integer }
+        items: { type: array, minItems: 1, maxItems: 100, items: { $ref: "#/components/schemas/DocumentLineItemInput" } }
+    Invoice:
+      type: object
+      required:
+        [
+          id,
+          storeId,
+          entryId,
+          invoiceNumber,
+          customerName,
+          amount,
+          entryDescription,
+          entryDate,
+          paymentMethod,
+          storeName,
+          createdAt,
+          items,
+          paymentQr,
+          taxAmount,
+          totalAmount,
+          amountPaid,
+          amountDue,
+        ]
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        entryId: { type: integer }
+        invoiceNumber: { type: string }
+        customerName: { type: string }
+        customerPhone: { type: [string, "null"] }
+        taxRate: { type: [number, "null"] }
+        amount: { type: number }
+        entryDescription: { type: string }
+        entryDate: { type: string }
+        voucherNumber: { type: [string, "null"] }
+        paymentMethod: { type: string }
+        storeName: { type: string }
+        storeAddress: { type: [string, "null"] }
+        storeContact: { type: [string, "null"] }
+        storeLogoPath: { type: [string, "null"] }
+        items:
+          type: ["array", "null"]
+          items: { $ref: "#/components/schemas/DocumentLineItem" }
+        paymentQr:
+          oneOf:
+            - $ref: "#/components/schemas/PaymentQrSnapshot"
+            - type: "null"
+        taxAmount: { type: ["number", "null"], minimum: 0 }
+        totalAmount: { type: ["number", "null"], minimum: 0 }
+        amountPaid: { type: ["number", "null"], minimum: 0 }
+        amountDue: { type: ["number", "null"], minimum: 0 }
+        createdAt: { type: string }
+
+    ReminderPreferences:
+      type: object
+      required: [enabled, reminderTime, timeZone]
+      properties:
+        enabled: { type: boolean }
+        reminderTime:
+          { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        timeZone: { type: string }
+    ReminderPreferencesInput:
+      type: object
+      required: [enabled, reminderTime, timeZone]
+      properties:
+        enabled: { type: boolean }
+        reminderTime:
+          { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
+        timeZone: { type: string }
+    ReminderDueResponse:
+      type: object
+      required: [dailyReminderDue, missingEntryStores, recurringExpensesDue]
+      properties:
+        dailyReminderDue: { type: boolean }
+        missingEntryStores:
+          type: array
+          items: { $ref: "#/components/schemas/Store" }
+        recurringExpensesDue:
+          type: array
+          items: { $ref: "#/components/schemas/RecurringExpense" }
+    DailyReminderCronResponse:
+      type: object
+      required: [checkedStores, sent, alreadySent, skippedNoVerifiedEmail, failed]
+      properties:
+        checkedStores: { type: integer, minimum: 0 }
+        sent: { type: integer, minimum: 0 }
+        alreadySent: { type: integer, minimum: 0 }
+        skippedNoVerifiedEmail: { type: integer, minimum: 0 }
+        failed: { type: integer, minimum: 0 }
+    RecurringExpense:
+      type: object
+      required: [id, storeId, name, amount, dueDay, active]
+      properties:
+        id: { type: integer }
+        storeId: { type: integer }
+        name: { type: string }
+        amount: { type: number }
+        dueDay: { type: integer }
+        active: { type: boolean }
+    RecurringExpenseInput:
+      type: object
+      required: [name, amount, dueDay]
+      properties:
+        name: { type: string, minLength: 1 }
+        amount: { type: number, minimum: 0 }
+        dueDay: { type: integer, minimum: 1, maximum: 31 }

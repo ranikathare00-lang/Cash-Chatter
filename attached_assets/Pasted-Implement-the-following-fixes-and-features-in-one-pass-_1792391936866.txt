@@ -1,0 +1,58 @@
+Implement the following fixes and features in one pass. Test each one before 
+finishing, since I have limited remaining usage.
+
+1. SIMPLIFY PASSWORD RESET
+Remove having two separate reset options (currently "Change password" and 
+"Reset password" shown together). Keep only ONE single option/button for 
+resetting the PIN while signed in, requiring the current PIN to set a new one.
+
+2. CHANGE PIN TO 4-6 DIGITS + AUTO-CREATE ACCOUNT
+Update login and signup to accept a 4-6 digit numeric PIN instead of the fixed 
+4-digit PIN. If a mobile number + PIN combination is entered that doesn't exist 
+yet, automatically create a new account with those credentials (no separate 
+"Sign Up" step) — show a clear confirmation like "Creating new account for 
+[number]" first so the user isn't confused by a typo.
+
+3. RECEIPT OCR
+Add a "Scan Receipt" option when adding/editing an entry (alongside existing 
+"Attach Photo"). User uploads a photo of a bill/receipt; OCR extracts and 
+pre-fills Amount, Date, and Description/Supplier name where possible. Show 
+extracted values in the form for the user to review and confirm or edit before 
+saving — never auto-save without confirmation. If OCR fails to read the image, 
+fall back gracefully to manual entry.
+
+4. ENTER KEY NAVIGATION (DESKTOP/PC)
+On Add Entry / Edit Entry forms, pressing Enter in any input field should move 
+focus to the next field (like Tab), instead of doing nothing. On the last 
+field, Enter should submit/save the entry.
+
+5. INVOICE SHOWS BUSINESS LOGO
+Confirm that a business logo uploaded in Settings under "Business Info" 
+automatically appears at the top of generated invoices (Generate Bill). Fix 
+if not currently working.
+
+6. NET / PROFIT CALCULATION CORRECTION
+Correct the Net and Profit calculation logic across the app (Dashboard, 
+Cashbook, Reports). Currently "Net = Invest + Profit," which is not standard. 
+Correct this to:
+- Revenue (money in) − Expenses (money out/Invest) = Profit
+- Opening Balance + Profit − Expenses = Net/Closing Balance
+Apply consistently across Dashboard summaries, Cashbook daily totals, Reports 
+(weekly/monthly), and PDF/CSV exports. Recalculate correctly for all existing 
+entries — fix the actual calculation logic everywhere it appears, not just labels.
+
+7. FIX XML AND CSV EXPORT FORMAT
+Fix the Tally-compatible XML export and CSV export so they:
+- Open cleanly and correctly in Excel (CSV) and Tally (XML) without errors or 
+  garbled characters
+- Show accurate figures matching the corrected Profit/Net calculation above
+- Use clean, readable formatting (proper headers, correct number formatting, 
+  no broken encoding) so the file is presentable if shared with someone else 
+  (e.g. an accountant)
+Test by actually opening the exported CSV in a spreadsheet app and the XML in 
+a text/XML viewer to confirm it's clean and correctly formatted.
+
+Test each item individually end-to-end and confirm it works correctly before 
+marking this complete. Item 6 is the highest-risk change since it affects 
+numbers shown throughout the app — verify Dashboard, Cashbook, and Reports 
+all show correct, consistent figures after this change.

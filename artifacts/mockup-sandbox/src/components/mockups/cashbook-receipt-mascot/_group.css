@@ -1,0 +1,74 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --background: 48 30% 96%;
+  --foreground: 220 33% 17%;
+  --border: 40 15% 82%;
+  --card: 48 30% 98%;
+  --card-foreground: 220 33% 17%;
+  --primary: 220 40% 18%;
+  --primary-foreground: 48 30% 96%;
+  --secondary: 40 20% 90%;
+  --secondary-foreground: 220 33% 17%;
+  --muted: 40 20% 91%;
+  --muted-foreground: 220 12% 42%;
+  --input: 40 15% 82%;
+  --ring: 220 40% 18%;
+  --font-sans: "DM Sans", sans-serif;
+  --radius: 0rem;
+}
+
+.dark {
+  --background: 220 20% 10%;
+  --foreground: 48 30% 93%;
+  --border: 220 15% 22%;
+  --card: 220 20% 12%;
+  --card-foreground: 48 30% 93%;
+  --primary: 48 80% 75%;
+  --primary-foreground: 220 40% 10%;
+  --secondary: 220 20% 18%;
+  --secondary-foreground: 48 30% 93%;
+  --muted: 220 20% 18%;
+  --muted-foreground: 220 10% 60%;
+}
+
+/* Extracted from the existing cashbook receipt photo section. */
+.current-receipt-mascot {
+  overflow: visible;
+  animation: current-receipt-duck 5s ease-in-out infinite;
+}
+.current-receipt-mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: current-receipt-glance 5s ease-in-out infinite;
+}
+.current-receipt-mascot-mouth {
+  animation: current-receipt-mouth 5s steps(1, end) infinite;
+}
+.current-receipt-mascot-surprise {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: current-receipt-surprise 5s steps(1, end) infinite;
+}
+@keyframes current-receipt-glance {
+  0%, 8% { transform: translateX(0); }
+  13%, 18% { transform: translateX(-1.4px); }
+  23%, 28% { transform: translateX(1.4px); }
+  34%, 100% { transform: translateX(0); }
+}
+@keyframes current-receipt-surprise {
+  0%, 35% { opacity: 0; transform: scale(.6); }
+  36%, 50% { opacity: 1; transform: scale(1); }
+  51%, 100% { opacity: 0; transform: scale(.6); }
+}
+@keyframes current-receipt-mouth {
+  0%, 35% { opacity: 1; }
+  36%, 50% { opacity: 0; }
+  51%, 100% { opacity: 1; }
+}
+@keyframes current-receipt-duck {
+  0%, 50% { opacity: 1; transform: translateY(0); }
+  52%, 71% { opacity: 0; transform: translateY(26px); }
+  73%, 100% { opacity: 1; transform: translateY(0); }
+}

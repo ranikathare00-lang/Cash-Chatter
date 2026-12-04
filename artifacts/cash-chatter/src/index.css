@@ -1,0 +1,331 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap');
+@layer theme, base, components, utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-profit: hsl(var(--profit));
+  --color-invest: hsl(var(--invest));
+  --color-net: hsl(var(--net));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: 48 30% 96%;
+  --foreground: 220 33% 17%;
+  --border: 40 15% 82%;
+  --card: 48 30% 98%;
+  --card-foreground: 220 33% 17%;
+  --card-border: 40 15% 82%;
+  --popover: 48 30% 98%;
+  --popover-foreground: 220 33% 17%;
+  --popover-border: 40 15% 82%;
+  --primary: 220 40% 18%;
+  --primary-foreground: 48 30% 96%;
+  --secondary: 40 20% 90%;
+  --secondary-foreground: 220 33% 17%;
+  --muted: 40 20% 91%;
+  --muted-foreground: 220 12% 42%;
+  --accent: 40 20% 88%;
+  --accent-foreground: 220 33% 17%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 48 30% 96%;
+  --input: 40 15% 82%;
+  --ring: 220 40% 18%;
+
+  /* Semantic colour tokens */
+  --profit: 142 60% 35%;
+  --invest: 33 90% 40%;
+  --net: 220 70% 45%;
+
+  --app-font-sans: 'DM Sans', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, sans-serif;
+  --app-font-serif: 'Newsreader', Georgia, 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu', serif;
+  --app-font-mono: 'IBM Plex Mono', ui-monospace, 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu', monospace;
+  --radius: 0rem;
+}
+
+.dark {
+  --background: 220 20% 10%;
+  --foreground: 48 30% 93%;
+  --border: 220 15% 22%;
+  --card: 220 20% 12%;
+  --card-foreground: 48 30% 93%;
+  --card-border: 220 15% 22%;
+  --popover: 220 20% 12%;
+  --popover-foreground: 48 30% 93%;
+  --popover-border: 220 15% 22%;
+  --primary: 48 80% 75%;
+  --primary-foreground: 220 40% 10%;
+  --secondary: 220 20% 18%;
+  --secondary-foreground: 48 30% 93%;
+  --muted: 220 20% 18%;
+  --muted-foreground: 220 10% 60%;
+  --accent: 220 20% 20%;
+  --accent-foreground: 48 30% 93%;
+  --destructive: 0 65% 55%;
+  --destructive-foreground: 48 30% 93%;
+  --input: 220 15% 22%;
+  --ring: 48 80% 75%;
+  --profit: 142 55% 45%;
+  --invest: 33 85% 55%;
+  --net: 220 70% 60%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-size: 14px;
+    min-height: 100dvh;
+    overflow-wrap: anywhere;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--app-font-serif) !important;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+  }
+}
+
+/* Indic scripts: no negative tracking, taller lines so matras and conjuncts are not clipped. */
+html:not([data-script="latn"]) h1, html:not([data-script="latn"]) h2, html:not([data-script="latn"]) h3,
+html:not([data-script="latn"]) h4, html:not([data-script="latn"]) h5, html:not([data-script="latn"]) h6 {
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+html:not([data-script="latn"]) body { line-height: 1.6; }
+html:not([data-script="latn"]) .uppercase,
+html:not([data-script="latn"]) [class*="tracking-"] { letter-spacing: normal !important; }
+
+/* iOS: 16px form text prevents focus zoom; 44px minimum touch targets on touch screens. */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+    font-size: max(16px, 1em);
+  }
+  button, select, summary, [role="button"], [role="combobox"], [role="menuitem"], [role="option"], [role="tab"], [role="radio"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Utility classes for semantic money colours */
+.numeric { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
+/* Recharts' inline font styles predate the UI system. Keep chart labels
+   sans while preserving mono for measured values, without changing chart logic. */
+.recharts-xAxis .recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text,
+.recharts-default-tooltip {
+  font-family: var(--app-font-sans) !important;
+}
+.recharts-yAxis .recharts-cartesian-axis-tick-value,
+.recharts-tooltip-item-value {
+  font-family: var(--app-font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+.text-profit { color: hsl(var(--profit)); }
+.text-invest { color: hsl(var(--invest)); }
+.text-net    { color: hsl(var(--net)); }
+.bg-profit   { background-color: hsl(var(--profit)); }
+.bg-invest   { background-color: hsl(var(--invest)); }
+.bg-net      { background-color: hsl(var(--net)); }
+
+/* Full-body kawaii receipt buddy: glossy eyes, a shy fold and a brief peek-hide. */
+.receipt-mascot {
+  display: block;
+  flex: none;
+  overflow: visible;
+  transform-origin: center bottom;
+  animation: receipt-mascot-peek 7s ease-in-out infinite;
+}
+.receipt-mascot__sparkles {
+  display: none;
+  transform-box: view-box;
+  transform-origin: center;
+  animation: receipt-mascot-sparkle 2.8s ease-in-out infinite;
+}
+.receipt-mascot--hero .receipt-mascot__sparkles {
+  display: block;
+}
+.receipt-mascot__pose {
+  transform-box: view-box;
+  transform-origin: 32px 68px;
+}
+.receipt-mascot__arms-shy {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: center;
+}
+.receipt-mascot__pupils {
+  transform-box: view-box;
+  transform-origin: 32px 30px;
+  animation: receipt-mascot-look 7s ease-in-out infinite;
+}
+.receipt-mascot__surprise {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: receipt-mascot-surprise 7s steps(1, end) infinite;
+}
+.receipt-mascot__smile {
+  animation: receipt-mascot-smile 7s steps(1, end) infinite;
+}
+.receipt-mascot__tongue {
+  animation: receipt-mascot-smile 7s steps(1, end) infinite;
+}
+.receipt-mascot__bow {
+  transform-box: view-box;
+  transform-origin: 43px 10px;
+  animation: receipt-mascot-bow 3.5s ease-in-out infinite;
+}
+.receipt-mascot.is-shy {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+.receipt-mascot.is-shy .receipt-mascot__pose {
+  animation: receipt-mascot-fold 1s cubic-bezier(.2,.75,.25,1) both;
+}
+.receipt-mascot.is-shy .receipt-mascot__pupils,
+.receipt-mascot.is-shy .receipt-mascot__surprise,
+.receipt-mascot.is-shy .receipt-mascot__smile,
+.receipt-mascot.is-shy .receipt-mascot__tongue {
+  animation: none;
+}
+.receipt-mascot.is-shy .receipt-mascot__pupils {
+  transform: translateY(2px) scaleY(.25);
+}
+.receipt-mascot.is-shy .receipt-mascot__surprise {
+  opacity: 0;
+}
+.receipt-mascot.is-shy .receipt-mascot__smile {
+  opacity: 1;
+}
+.receipt-mascot.is-shy .receipt-mascot__tongue {
+  opacity: 1;
+}
+.receipt-mascot.is-shy .receipt-mascot__arms-rest {
+  opacity: 0;
+}
+.receipt-mascot.is-shy .receipt-mascot__arms-shy {
+  opacity: 1;
+  animation: receipt-mascot-cover 1s ease-in-out both;
+}
+@keyframes receipt-mascot-look {
+  0%, 8%, 100% { transform: translateX(0); }
+  12%, 18% { transform: translate(-3px, 0) rotate(-9deg); }
+  22%, 27% { transform: translate(-1px, -2px) rotate(-4deg); }
+  31%, 37% { transform: translate(2px, -1px) rotate(7deg); }
+  41%, 47% { transform: translate(3px, 1px) rotate(11deg); }
+  51%, 63% { transform: translate(0) rotate(0); }
+}
+@keyframes receipt-mascot-surprise {
+  0%, 46%, 58%, 100% { opacity: 0; transform: scale(.6); }
+  47%, 57% { opacity: 1; transform: scale(1); }
+}
+@keyframes receipt-mascot-smile {
+  0%, 46%, 58%, 100% { opacity: 1; }
+  47%, 57% { opacity: 0; }
+}
+@keyframes receipt-mascot-peek {
+  0%, 64% { opacity: 1; transform: translateY(0); }
+  65%, 79% { opacity: 0; transform: translateY(25px); }
+  80%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes receipt-mascot-fold {
+  0% { transform: translateY(0) rotate(0) scaleY(1); }
+  40% { transform: translateY(4px) rotate(-10deg) scaleY(.76); }
+  76%, 100% { transform: translateY(11px) rotate(-15deg) scaleY(.45); }
+}
+@keyframes receipt-mascot-cover {
+  0% { transform: translateY(5px); }
+  45%, 100% { transform: translateY(-6px); }
+}
+@keyframes receipt-mascot-sparkle {
+  0%, 100% { opacity: .55; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes receipt-mascot-bow {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt-mascot,
+  .receipt-mascot *,
+  .receipt-mascot.is-shy .receipt-mascot__arms-shy {
+    animation: none !important;
+    transition: none !important;
+  }
+  .receipt-mascot {
+    opacity: 1;
+    transform: none;
+  }
+  .receipt-mascot__pupils {
+    transform: none;
+  }
+  .receipt-mascot__surprise {
+    opacity: 0;
+  }
+  .receipt-mascot__smile,
+  .receipt-mascot__tongue,
+  .receipt-mascot__arms-rest {
+    opacity: 1;
+  }
+  .receipt-mascot__arms-shy,
+  .receipt-mascot.is-shy .receipt-mascot__arms-shy {
+    opacity: 0;
+    transform: none;
+  }
+  .receipt-mascot.is-shy .receipt-mascot__pose {
+    animation: none;
+    transform: none;
+  }
+}

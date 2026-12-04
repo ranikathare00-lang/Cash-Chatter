@@ -1,0 +1,45 @@
+Fix and add the following to the app. Do not break existing functionality. 
+Confirm the current tech stack before implementing.
+
+1. FIX: DELETE ENTRY NOT WORKING
+- The "Delete Entry" option in the entry action menu is not functioning — tapping 
+  it does not remove the entry or does not persist the deletion
+- Debug the delete function end-to-end: check the button's onClick/tap handler, 
+  the API/database call it triggers, and whether the UI refreshes after deletion
+- Add a confirmation dialog ("Are you sure you want to delete this entry? This 
+  cannot be undone") before deleting, to prevent accidental data loss
+- After successful deletion, refresh the Cashbook/Entries list immediately so the 
+  deleted entry disappears without needing a manual page reload
+
+2. DATE PICKER (instead of only back/forward arrows)
+- Currently tapping the date only allows moving one day at a time via ← and → 
+  arrows
+- Make the date text itself (e.g. "30 Sep 2026") tappable, opening a full date 
+  picker (calendar view) where the user can jump directly to any month, date, 
+  and year
+- Keep the existing ← and → arrows for quick day-by-day navigation alongside 
+  the new date picker
+
+3. SEARCH FUNCTIONALITY (accessible from Dashboard and main menu)
+- Add a Search option, accessible from both the Dashboard and the main navigation 
+  menu, so the user can quickly find any entry without navigating date by date
+- Search should let the user find entries by: description/text, date, amount, 
+  category, payment method, or store
+- Results should show matching entries with enough detail (date, description, 
+  amount) to tap directly into the right entry — this is important for quickly 
+  finding specific records, including in urgent/emergency situations
+- Add a search icon or "Search" menu item clearly visible, not buried
+
+4. DESKTOP LAYOUT: "Open Cashbook" BUTTON PLACEMENT
+- On desktop/PC view, the "Open Cashbook" button on the Dashboard should be 
+  prominently placed — centered or near the top of the main content area, not 
+  buried in the flow
+- Additionally, add a persistent "Open Cashbook" quick-access button or icon in 
+  the top-right corner of the desktop layout (e.g. in the header/navbar area) 
+  so it's always accessible no matter which page the user is on
+- Keep the mobile layout unchanged unless it also needs the same top-right 
+  quick-access button for consistency — your call based on available space
+
+Test each fix/feature after implementing: confirm delete actually removes entries 
+permanently, the date picker opens and correctly jumps to selected dates, search 
+returns accurate results, and desktop button placement looks correct on a wide screen.

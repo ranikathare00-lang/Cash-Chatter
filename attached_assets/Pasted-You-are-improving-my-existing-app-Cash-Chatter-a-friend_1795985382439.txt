@@ -1,0 +1,154 @@
+You are improving my existing app "Cash Chatter", a friendly daily cash book for your business. Do NOT break existing features or delete existing data. Work in phases. Finish one phase, tell me what changed, then continue to the next. If something needs a paid service or setup that you cannot do, tell me instead of skipping it silently.
+
+=== PHASE 1: NAMES, LOGIN, NAVIGATION ===
+
+1. RENAME LABELS (everywhere: screens, reports, exports, page title, meta description, social preview text)
+- Invest / Investment -> Cost (or Expense)
+- Revenue -> Income (or Sales)
+- Net profit -> Profit
+- Mode -> Payment method
+- Remove the "Legacy total" option from the ledger
+- Never write "small businesses" or "small business owners" anywhere. Use: "A friendly daily cash book for your business."
+- Profit = Income (Sales) - Cost (Expense). Example: Cost 700, Sales 900 -> Profit 200.
+
+2. LOGIN
+- Logging in by phone, email or Google creates the account automatically. Never ask the user to link or connect another phone or email.
+- Linking more phones/emails is an optional section inside Settings only. One account can have multiple.
+- Match existing users by email so their data is kept.
+
+3. SHOP NAME AND NAVIGATION
+- Show the current shop name first at the top of the Dashboard and Cash Book (in the hamburger menu). Users with several stores can switch there.
+- Bottom tab bar: Home, Cash Book, Add (+), Reports, Settings.
+- Any common task (add entry, scan, view balance, export) in 2 taps or fewer. Simple labels, big tap targets, back button on every inner screen.
+- Smooth fade transitions (about 200-300 ms) when opening the app and moving between pages. No sudden jumps. Respect the device's "reduce motion" setting.
+
+4. CURRENCY
+Settings option: Rupee (₹) or Dollar ($). Apply it everywhere, including exports.
+
+=== PHASE 2: ENTRIES, SCANNING, GST, AMOUNT DUE ===
+
+5. ONE SMART SCAN BUTTON
+Remove any separate "Scan barcode" or "Scan QR" option. Keep ONE "Scan" button. Use the camera or an uploaded photo, and automatically detect what it is:
+a) Receipt or bill (simple or complex): read the whole image and extract date, name (shop or party), description/items, total amount, Type (Cost/Expense or Income/Sales), GST (mentioned or not, rate, amount, GSTIN), whether the amount is before or after tax, and payment method (Cash, UPI, Card, Bank, Credit).
+b) Barcode: read the number and look up the product name in a free product database (coverage is limited). If not found, ask the user for the name and price once, then remember the barcode, name and last price for next time. A barcode alone does not contain a price.
+c) QR code:
+   - UPI payment QR: read the payee name, UPI ID and amount (if present). Create an Expense entry with payment method UPI, and ask the user to confirm the amount.
+   - GST e-invoice QR: read the invoice number, invoice date, seller GSTIN and total invoice value, and fill in the entry.
+   - Any other QR: show the text found and ask the user what to do. Never open links automatically and never make payments.
+Return structured JSON, create the entry automatically, and mark it "Needs review" so the user can edit it later. Handle blurry or tilted photos. Show a clear message if unreadable.
+
+6. COMPULSORY FIELDS
+Date, Description and Amount are compulsory. If any is missing, ask the user before saving. Never invent values.
+
+7. DATE RULES
+- Always use the date printed on the receipt, bill or QR as the entry date, even if it differs from today. Do not replace it with the current date.
+- Read dates as day/month/year unless the receipt clearly shows otherwise.
+- If no date can be found, ask the user. Do not silently use today's date.
+- If the date looks unusual (in the future, or more than a year old), ask the user to confirm.
+- Add an automatic note on every scanned entry: "Scanned and entered on <today's date and time>."
+- The ledger, balances, reports and exports use the receipt date.
+
+8. ATTACHMENTS
+Attachments can be a receipt or any photo. A scanned image is attached automatically to its entry, together with description, date, amount and type. Store attachments privately (no public links).
+
+9. AMOUNT DUE
+Fields: Total amount, Amount paid, Amount due = Total - Amount paid. Example: total 2000, paid 1000 -> due 1000. Show amount due in transaction history and in customer/supplier balances. Payments received later reduce the amount due.
+
+10. GST (per entry, only when used)
+Fields: GST applicable (Yes/No), GST rate, Amount type (Inclusive/Exclusive), Taxable value, GST amount, Total, optional party GSTIN.
+
+GST RATE OPTIONS
+- Current rates: 0, 5, 18, 40, or a custom rate the user types in.
+- Show 12 and 28 only for entries dated before 22 Sept 2025 (old receipts can still carry them).
+- When scanning a receipt, use the rate printed on it. If none is printed, leave the rate empty and ask the user.
+
+FORMULAS
+- Inclusive: Taxable = Total / (1 + Rate/100); GST = Total - Taxable
+- Exclusive: GST = Taxable x Rate/100; Total = Taxable + GST
+- Same state: CGST = SGST = GST / 2. Different state: IGST = GST.
+- Round GST amounts to 2 decimals. Keep Taxable + GST = Total exactly.
+
+RULES
+- Never calculate GST for entries where GST was not marked.
+- For entries with GST, Income/Expense/Profit use the Taxable value, and GST is shown separately. (Show a note: "Check treatment with your CA.")
+- Include GST in reports and exports only if entries with GST exist in the period. If none exist, hide GST sections and columns, and show once: "Want to track GST? Turn it on in Settings."
+- GST summary: Output GST (from sales) and Input GST (from expenses). Estimated GST payable = Output GST - Input GST. Label it "Estimated GST payable (check with your CA)" and add: "Input credit has eligibility rules. This is an estimate, not a filing."
+
+=== PHASE 3: TRANSACTIONS, BALANCES, REPORTS ===
+
+11. TRANSACTION HISTORY
+Clear list: date, description, party, category, payment method, money in, money out, amount due, attachment icon, running balance. With search and filters (date, category, payment method).
+
+12. BALANCE TABLE
+Columns: Date | Description | Money In | Money Out | Balance. Show Opening Balance first.
+Balance = Previous balance + Money In - Money Out. Example: Opening 5000, in 900, out 700 -> Balance 5200.
+Show opening and closing balance clearly for any period, with a simple column chart of Money In vs Money Out.
+
+13. ACCOUNT BALANCES AND DR/CR
+The balance column depends on account type:
+- Cash account: remaining cash balance
+- Bank/UPI account: remaining bank balance
+- Customer account: amount receivable
+- Supplier account: amount payable
+Show DR or CR beside every balance.
+- Cash, Bank, Customer: Balance = Previous + Debit - Credit (positive = DR, negative = CR)
+- Supplier: Balance = Previous + Credit - Debit (positive = CR, negative = DR)
+Entry rules:
+- Sale/Income: Debit Cash/Bank/Customer, Credit Sales
+- Expense: Debit Expense, Credit Cash/Bank/Supplier
+- Payment received from a customer: Debit Cash/Bank, Credit Customer
+- Payment made to a supplier: Debit Supplier, Credit Cash/Bank
+Add a credit/debit tracking view (who owes me, whom I owe).
+
+14. REPORTS / ANALYTICS SCREEN (two levels)
+Level 1: a brief summary at the top, with a period selector (Today, This week, This month, Custom):
+- Income, Expense, Profit
+- Cash balance, Bank/UPI balance
+- Amount receivable and payable
+- GST summary (Output GST, Input GST, Estimated GST payable), only if the period has GST entries
+- A small chart: Money In vs Money Out
+Level 2: below that, a list titled "More reports". Each item is tappable and opens its detailed view with an Export button:
+- Balance table (opening balance, money in, money out, balance, DR/CR)
+- Date-wise transactions
+- Category-wise expenses
+- Cash vs Bank/UPI
+- Receivable / Payable (credit and debit tracking)
+- GST report (only if GST entries exist): monthly Output GST and Input GST, rate-wise taxable value, CGST, SGST, IGST, Estimated GST payable
+- Daily and monthly reports
+- Business extras: top customers, top expenses, overdue amounts due, monthly profit trend
+
+=== PHASE 4: EXPORTS ===
+
+15. EXPORTS (NO XML anywhere. Remove all XML export.)
+The same clean layout in every format: shop name, report name, period, generated date, currency, totals, DR/CR balances, page numbers in PDF. No empty columns (hide GST columns if unused).
+- PDF: clean, printable ledger and daily/monthly reports with charts. Header with shop name, period, opening/closing balance and DR/CR.
+- Excel (.xlsx): formatted reports on separate sheets (Summary, Transactions, Ledger, Category, Cash vs Bank, GST), with a totals row and a DR/CR balance column. Plus one "Accountant export" sheet with columns: Date, Voucher Type (Sales/Purchase/Receipt/Payment), Voucher No, Party, Ledger, Narration, Debit, Credit, GST Rate, Taxable Value, CGST, SGST, IGST, Payment Method.
+- CSV: raw transactions only, one row per entry, for accounting software.
+Let the user choose the format and the period.
+
+=== PHASE 5: BILLS WITH PAYMENT QR ===
+
+16. PAYMENT QR (Settings > Payment QR)
+The owner can choose one or more options:
+a) UPI ID: generate a dynamic QR with this link format (URL-encode the values, amount with 2 decimals):
+   upi://pay?pa=<UPI_ID>&pn=<SHOP_NAME>&am=<AMOUNT_DUE>&cu=INR&tn=<BILL_NO>
+   Use this only when the bill currency is rupees.
+b) Upload my own QR image: any QR from any bank or app, any country or currency. Show it exactly as uploaded on bills in any currency.
+c) Payment link: the owner pastes a link (PayPal.me, Stripe, Razorpay, etc.). Generate a QR from it and show the link as text too.
+When generating a bill, ask: "Add payment QR to this bill?" (Yes/No, remember the choice). If several options are saved, let the owner pick one per bill.
+
+17. BILL CONTENT
+Shop name, bill number, date, customer name, description/items, subtotal, GST (only if applicable), optional tip, total, amount paid, amount due, payment method, QR, and a thank-you note. Bills can be shared as PDF or image (for example on WhatsApp).
+The app does not process payments. The owner marks the bill paid or part-paid manually, and the amount due updates. Show a small line near the QR: "Payment goes directly to the shop owner."
+
+=== PHASE 6: SECURITY ===
+
+18. SECURITY BASICS
+- Every database query must be limited to the logged-in user's own shops, so one user can never see another user's data.
+- Keep all keys and secrets in Replit Secrets, never in the code.
+- Never log passwords, tokens or financial details.
+- Serve everything over HTTPS. Validate all inputs.
+- Never store card numbers or UPI PINs.
+
+=== FINAL CHECKS ===
+After every phase, run the app and check that existing data and features still work. At the end, give me a short list of everything changed and anything you could not complete.

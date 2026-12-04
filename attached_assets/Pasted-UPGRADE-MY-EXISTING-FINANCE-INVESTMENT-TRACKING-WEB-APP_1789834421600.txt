@@ -1,0 +1,701 @@
+UPGRADE MY EXISTING FINANCE / INVESTMENT TRACKING WEB APP
+
+IMPORTANT — READ THIS FIRST:
+
+I want you to upgrade my EXISTING application, NOT rebuild it from scratch.
+
+Before changing anything:
+1. Inspect the entire existing codebase.
+2. Understand the current architecture, framework, database, authentication, data model, calculations, components, routes, charts, and styling.
+3. Understand how existing entries are stored and how Investment, Profit, Total and Net are currently calculated.
+4. Preserve all existing user data.
+5. Do NOT remove, replace, or break existing functionality.
+6. Make changes incrementally and test the application after major changes.
+7. If something already exists, improve it instead of creating a duplicate system.
+8. If a feature requires a database/schema change, handle the migration safely without deleting existing data.
+9. Do not use hardcoded example financial values anywhere in the actual application.
+10. Do not tell me something is completed unless you actually implemented and tested it.
+
+==================================================
+1. DASHBOARD — IMPROVE THE INFORMATION HIERARCHY
+==================================================
+
+Improve the top of the dashboard so the most important financial information is immediately visible.
+
+Add a clean summary section showing:
+
+Today's Investment
+₹X
+
+Today's Profit
+₹X
+
+Today's Net
+₹X
+
+Also show:
+- Profit %
+- ROI %
+
+These values must be calculated dynamically from the user's actual transactions.
+
+The summary must automatically update when the selected date changes.
+
+Keep the existing Daily / Monthly / Yearly navigation.
+
+Do not overcrowd the screen.
+
+On desktop, the summary can appear in a clean horizontal layout.
+
+On mobile, it should stack naturally and remain easy to read.
+
+==================================================
+2. ANALYTICS DASHBOARD
+==================================================
+
+Add a dedicated Analytics section while preserving the existing dashboard.
+
+Show dynamically calculated:
+
+- Profit this month
+- Profit last month
+- Percentage change compared with last month
+- Total investment this month
+- Total net this month
+- Average daily profit
+- Highest-profit day
+- Best-performing category
+- Number of transactions
+
+Example layout:
+
+PROFIT THIS MONTH
+₹8,420
+
+↑ 14.2% vs last month
+
+BEST CATEGORY
+Business
+
+HIGHEST-PROFIT DAY
+18 September
+
+IMPORTANT:
+The above numbers are only examples.
+NEVER hardcode them.
+
+All analytics must use the authenticated user's real data.
+
+Add useful charts such as:
+
+- Profit over time
+- Investment vs Profit
+- Category breakdown
+- Monthly comparison
+
+Charts must update automatically whenever transactions are added, edited, deleted, filtered, or otherwise changed.
+
+Preserve existing charts where possible.
+
+==================================================
+3. PROFIT % AND ROI
+==================================================
+
+Add automatic calculations.
+
+Profit Percentage:
+
+Profit % = (Profit / Investment) × 100
+
+ROI:
+
+ROI = (Net Profit / Investment) × 100
+
+IMPORTANT:
+First inspect the existing application's calculation logic and understand what Investment, Profit, Total and Net mean.
+
+Do NOT change existing financial calculations incorrectly.
+
+Use the existing meaning of these fields consistently.
+
+Display percentages cleanly, for example:
+
++12.45%
+
+Handle:
+- zero investment
+- negative profit
+- zero profit
+- missing values
+
+There must never be a division-by-zero error.
+
+==================================================
+4. GLOBAL SEARCH
+==================================================
+
+Add a prominent search button/search field to the transaction area.
+
+SEARCH MUST BE GLOBAL BY DEFAULT.
+
+The search must search the authenticated user's COMPLETE transaction history, regardless of the currently selected day, month, or year.
+
+Example:
+
+ABC — 5 September 2026
+ABC — 18 September 2026
+XYZ — 20 September 2026
+
+If the user searches:
+
+ABC
+
+Both ABC transactions must appear.
+
+The search must NOT only search the currently visible day's transactions.
+
+Search should be:
+- Case-insensitive
+- Partial-match capable
+
+For example:
+
+"abc" → finds "ABC"
+"AB" → finds "ABC"
+
+Search across:
+- Transaction name
+- Description
+- Notes
+- Category
+- Payment method
+- Bank
+- Other relevant text fields
+
+Search results should show:
+
+- Transaction name
+- Date
+- Category
+- Investment
+- Profit
+- Net
+- Relevant existing details
+
+Also show the total number of matching results.
+
+Example:
+
+12 results found
+
+If no results:
+
+No transactions found
+
+Try a different name, keyword, or filter.
+
+Optionally provide:
+
+Search all transactions
+Search within current period
+
+But "Search all transactions" must be the default.
+
+==================================================
+5. FILTERS
+==================================================
+
+Add transaction filters.
+
+Allow filtering by:
+
+- Date
+- Date range
+- Category
+- Payment method
+- Bank
+- Profit / loss
+- Highest profit
+- Lowest profit
+
+Add:
+
+Clear Filters
+
+Filters and search should work together.
+
+Filtered results should update relevant totals and analytics.
+
+Make sure filtering does not permanently modify or delete the underlying transaction data.
+
+==================================================
+6. BEAUTIFUL EMPTY STATES
+==================================================
+
+Do not leave blank areas when there are no results.
+
+If the user has no transactions at all:
+
+No entries yet
+
+Start tracking your first transaction today.
+
++ Add Entry
+
+If there are no transactions for the selected date:
+
+No entries for this date
+
+Add your first transaction for this day.
+
++ Add Entry
+
+If filters/search produce no results:
+
+No transactions found
+
+Try a different name, keyword, or filter.
+
+The Add Entry button must work.
+
+Keep empty states visually consistent with the existing design.
+
+==================================================
+7. RESPONSIVE MOBILE + DESKTOP UI
+==================================================
+
+The current app is mobile-friendly.
+
+Improve it so it works properly on:
+
+- Mobile
+- Tablet
+- Desktop
+
+Do NOT simply stretch the mobile interface onto desktop.
+
+Desktop:
+- Use available screen width intelligently.
+- Summary metrics can appear in a row.
+- Charts can use larger areas.
+- Transaction lists/tables should be easier to scan.
+- Avoid excessive empty space.
+
+Mobile:
+- Preserve the existing clean mobile experience.
+- Avoid horizontal scrolling wherever possible.
+- Keep buttons easy to tap.
+- Keep menus usable on smaller screens.
+
+==================================================
+8. CSV EXPORT
+==================================================
+
+Add an:
+
+Export CSV
+
+option.
+
+Allow export of:
+
+- Current day's entries
+- Current month's entries
+- Current year's entries
+- Current filtered/search results
+
+CSV should include relevant fields such as:
+
+- Date
+- Time
+- Transaction name
+- Category
+- Description/Note
+- Investment
+- Profit
+- Net
+- Profit %
+- ROI
+- Payment method
+- Bank
+- Other relevant existing transaction fields
+
+Generate the CSV dynamically from the selected/filtered data.
+
+Do not export another user's data.
+
+==================================================
+9. PDF EXPORT
+==================================================
+
+Add:
+
+Export PDF
+
+Allow the user to export a professional financial report based on the selected period and/or filters.
+
+PDF should contain:
+
+- User/app name
+- Report period
+- Total investment
+- Total profit
+- Total net
+- Profit %
+- ROI
+- Number of transactions
+- Category summary
+- Transaction details
+- Relevant charts where practical
+
+Make the PDF clean and professional.
+
+The PDF must use the authenticated user's data only.
+
+==================================================
+10. PHONE NUMBER + PASSWORD AUTHENTICATION
+==================================================
+
+Implement proper authentication using:
+
+Phone Number
++
+Password
+
+First inspect the existing authentication system.
+
+If authentication already exists, improve it rather than creating a duplicate system.
+
+If authentication does not exist, create:
+
+- Registration/account creation
+- Login
+- Logout
+- Session handling
+- Password change
+- Password reset/forgot password if practical with the existing architecture
+
+SECURITY IS CRITICAL:
+
+- NEVER store passwords as plain text.
+- Passwords must be securely hashed.
+- Never expose passwords in frontend code.
+- Never return passwords through APIs.
+- Never log passwords.
+- Validate phone numbers.
+- Use secure session/authentication handling.
+- Protect authenticated routes.
+- Protect API/database routes.
+- Each user must only access their own data.
+
+==================================================
+11. CHANGE PASSWORD
+==================================================
+
+Inside:
+
+Settings → Security → Change Password
+
+Create this flow:
+
+Current Password
+New Password
+Confirm New Password
+
+Buttons:
+
+Cancel
+Update Password
+
+Requirements:
+
+- Verify current password before allowing the change.
+- Validate the new password.
+- Confirm the two new password fields match.
+- Securely hash the new password.
+- Do not store plain-text passwords.
+- Show clear success/error messages.
+- Re-authenticate or log the user out if required by the authentication architecture.
+
+Add a show/hide password eye icon to password fields.
+
+==================================================
+12. SETTINGS PAGE
+==================================================
+
+Create or improve a Settings page.
+
+PROFILE:
+- Name
+- Phone number
+
+SECURITY:
+- Change password
+- Logout
+
+PREFERENCES:
+- Currency
+- Date format
+- Theme, only if compatible with the existing design
+
+Do not add unnecessary settings.
+
+==================================================
+13. USER DATA PRIVACY
+==================================================
+
+Every user's financial data must be completely isolated.
+
+User A must NEVER be able to access User B's:
+
+- Transactions
+- Photos
+- Analytics
+- Reports
+- CSV exports
+- PDF exports
+- Search results
+
+All database/API queries must be scoped to the authenticated user.
+
+If the current app uses local storage only, inspect the existing architecture and migrate to a proper persistent database/authentication system if necessary.
+
+IMPORTANT:
+
+Do NOT delete existing data during migration.
+
+If migration is required, create a safe migration strategy.
+
+==================================================
+14. PRESERVE ALL EXISTING FEATURES
+==================================================
+
+Do NOT remove or break any existing functionality.
+
+The following must continue working:
+
+- Add Entry
+- View Entry
+- Edit Entry
+- Delete Entry
+- Attach Photo
+- Share Entry
+- Share Day Summary
+- Daily view
+- Monthly view
+- Yearly view
+- Payment Breakdown
+- Existing charts
+- Existing calculations
+- Existing navigation
+- Existing transaction menu
+- Existing data
+
+Improve these features where appropriate, but do not remove them.
+
+==================================================
+15. UI / VISUAL DESIGN
+==================================================
+
+IMPORTANT:
+
+DO NOT COMPLETELY REDESIGN THE APP.
+
+Preserve the existing visual identity shown in the current application.
+
+Keep:
+
+- White/off-white background
+- Dark navy primary actions
+- Green for positive/profit values
+- Blue for totals
+- Red for losses/destructive actions
+- Thin borders
+- Minimal shadows
+- Clean spacing
+- Existing distinctive visual character
+- Existing menu style
+
+Improve the typography hierarchy.
+
+Use a clean modern font for:
+- Main navigation
+- Headings
+- Buttons
+- Primary UI text
+
+Retain the existing monospace/typewriter-style font selectively for:
+- Financial figures
+- Dates
+- Data-oriented labels
+- Certain financial metrics
+
+The result should feel like a polished, distinctive fintech product.
+
+DO NOT turn it into a generic AI-generated SaaS dashboard.
+
+Avoid:
+- Excessive gradients
+- Glassmorphism
+- Excessive rounded cards
+- Excessive animations
+- Overly colorful UI
+- Huge decorative elements
+- Generic purple AI-dashboard styling
+
+Keep the existing personality of the app.
+
+==================================================
+16. UI HIERARCHY
+==================================================
+
+The visual hierarchy should guide the user naturally:
+
+1. Today's key financial numbers
+2. Analytics/performance
+3. Payment breakdown/charts
+4. Search + filters
+5. Transactions
+
+Make important numbers visually prominent without making the screen crowded.
+
+Use color meaningfully:
+
+GREEN = positive/profit
+BLUE = totals/information
+RED = loss/destructive action
+NAVY = primary action
+
+==================================================
+17. PERFORMANCE + CODE QUALITY
+==================================================
+
+After implementation:
+
+- Check console errors.
+- Check broken routes.
+- Check API errors.
+- Check database errors.
+- Check authentication.
+- Check authorization.
+- Check mobile responsiveness.
+- Check tablet responsiveness.
+- Check desktop responsiveness.
+- Check calculations.
+- Check zero investment.
+- Check negative profit/loss.
+- Check empty datasets.
+- Check large numbers.
+- Check date/time handling.
+- Check timezone handling.
+- Check CSV export.
+- Check PDF export.
+- Check search.
+- Check global search.
+- Check filters.
+- Check password change.
+- Check logout.
+- Check user data isolation.
+- Check that existing data is preserved.
+
+Test important flows end-to-end.
+
+==================================================
+18. IMPORTANT DEVELOPMENT RULES
+==================================================
+
+Do NOT:
+
+- Rebuild the application unnecessarily.
+- Delete existing data.
+- Replace working functionality without reason.
+- Hardcode financial analytics.
+- Store passwords in plain text.
+- Use fake authentication.
+- Restrict global search to the currently visible date.
+- Create duplicate components/features that already exist.
+- Add unnecessary dependencies.
+- Change the visual identity unnecessarily.
+
+If you encounter an architectural problem:
+
+1. Inspect the existing implementation.
+2. Choose the safest solution.
+3. Preserve backward compatibility.
+4. Explain the decision afterward.
+
+==================================================
+19. FINAL VERIFICATION
+==================================================
+
+Before saying the work is complete, actually run and test the application.
+
+Verify:
+
+A. Existing transactions still exist.
+
+B. Add Entry works.
+
+C. Edit Entry works.
+
+D. Delete Entry works.
+
+E. Attach Photo works.
+
+F. Share Entry works.
+
+G. Share Day Summary works.
+
+H. Daily / Monthly / Yearly navigation works.
+
+I. Global search works.
+
+Example:
+Search "ABC" and confirm ABC transactions from different dates appear.
+
+J. Filters work.
+
+K. Analytics update when data changes.
+
+L. Profit % and ROI calculate correctly.
+
+M. CSV export works.
+
+N. PDF export works.
+
+O. Registration/login works.
+
+P. Password change works.
+
+Q. Logout works.
+
+R. Users cannot access other users' data.
+
+S. Mobile UI works.
+
+T. Desktop UI works.
+
+U. No major console errors remain.
+
+==================================================
+20. FINAL RESPONSE TO ME
+==================================================
+
+After actually implementing and testing everything, give me a concise summary containing:
+
+1. What you changed
+2. What files/components were changed
+3. Any database/schema changes
+4. Any new dependencies
+5. Any environment variables/secrets I need to configure
+6. How authentication works
+7. How global search works
+8. How existing data was preserved
+9. Any features that could not be completed and why
+10. Anything I need to manually test
+
+IMPORTANT:
+
+Do not simply describe code that you could write.
+
+Actually inspect the existing project, implement the requested features, test them, fix errors, and then report the result.

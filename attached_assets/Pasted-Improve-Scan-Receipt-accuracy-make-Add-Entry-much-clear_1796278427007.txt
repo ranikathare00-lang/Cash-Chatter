@@ -1,0 +1,41 @@
+Improve Scan Receipt accuracy, make "+ Add Entry" much clearer, and add Party + Amount Due tracking (alongside Multi-Item Bills and the Sale Bill Confirmation share format):
+
+1. Make "Scan Receipt" Fast & Accurate:
+- Ensure the "Scan Receipt" feature reliably reads uploaded or camera-captured Indian shop bills/receipts (like GST invoices and handwritten/printed bills).
+- Automatically extract and pre-fill:
+  - Merchant / Party Name
+  - Date
+  - Line Items (Product/Item Name, Qty, Rate, GST %) if multiple items are present
+  - Grand Total Amount (₹)
+- Show a clear loading state while scanning, then let the user quickly review and edit the detected fields before tapping Save.
+
+2. Make "+ Add Entry" Much Clearer & Easier to Scan:
+- Clean up the "+ Add Entry" modal with clear section headings, generous spacing, and high-contrast labels:
+  - Top (Essentials): Clear "Money In (+)" vs "Money Out (-)" toggle, large Amount (₹) box, and "Cash | UPI / PhonePe | Bank" pills.
+  - 1-Tap Shortcuts: Quick description chips (e.g., "Daily Sales", "Stock", "Tea / Snacks").
+  - Party & Amount Due (Now Added Clearly):
+    - "Customer / Supplier (Party) Name" input (with optional Phone Number)
+    - "Amount Due (₹)" input (or "Mark as Unpaid / Partial Payment" toggle that auto-calculates Amount Due = Total − Paid, and updates Customer Receivable + the Ledger Balance).
+  - Multi-Item Toggle: Optional "+ Add 2 or more items" section (Item Name, Qty, Rate, GST %) that auto-calculates the Grand Total.
+  - Collapsible "More details (optional)": Entry Date (defaults to Today), GST paid within cost, Expense Category, and Attach Photo.
+
+3. Shareable Bill Preview + "Sale Bill Confirmation" Format + Optional Payment QR:
+- Generate a public read-only bill preview page (`/bill/:shareId`) showing the Store details, Customer Name, itemized items, Grand Total, and Amount Due / Ledger Balance.
+- Before sharing, ask: "Include your Shop Payment QR / UPI Scanner?" (Yes / No). If Yes, show the store's saved Payment QR / UPI ID on the preview page and include the UPI ID in the message.
+- Format the shared bill text exactly like this:
+
+From [Store Name]
+
+Subject: Sale Bill Confirmation
+
+Dear [Customer Name or "Customer"]
+
+We are pleased to inform you that your Sale Bill with reference No. [Voucher/Bill No.] Dated [DD/MM/YYYY] Amount ₹[Grand Total] has been successfully processed.
+
+You can preview the details at [Public Bill Preview URL]
+
+Your Ledger Balance is [Amount Due / Balance or "N/A"]
+
+Regards,
+[Store Name]
+Powered by Cash Chatter

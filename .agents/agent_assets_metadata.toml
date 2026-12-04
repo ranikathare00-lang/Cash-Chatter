@@ -1,0 +1,238 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "LD81uJtry3mvqIVXkKWBa"
+uri = "file://screenshots/cash-chatter-preview-login.jpg"
+type = "image"
+title = "Cash Chatter — current preview login"
+description = "Current workspace preview. Shows the 4–6 digit PIN field and the confirmation notice for new account creation."
+logical_id = "5a91dc34-3783-4d89-9189-1a59335cf6aa"
+content_hash = "sha256:9f6bfc8682a8e6db58e38c6543c321dfb8f5217221b74091af864affd412970b"
+size = 19290
+mtime_ms = 1792399158195
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/5a91dc34-3783-4d89-9189-1a59335cf6aa/9267ae91-cea8-4e04-be16-c097d96d6b1d"
+storage_version_token = "1792399198272552"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "HO85TUvL8EiXHoQjIDdw7"
+uri = "file://screenshots/cash-chatter-published-login.png"
+type = "image"
+title = "Cash Chatter — currently published login"
+description = "Current public deployment login page captured for comparison. This route appears the same as the preview."
+logical_id = "34b85ab0-968a-4ba4-bc7d-39ed73ebf9bc"
+content_hash = "sha256:eadf595fe0a8fd1460ed54e739f09fd3a45affa0d9451e76498adbc1856374e9"
+size = 33866
+mtime_ms = 1792399174055
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/34b85ab0-968a-4ba4-bc7d-39ed73ebf9bc/59ac6aed-53bd-40f4-9e22-7d5e58815993"
+storage_version_token = "1792399199580745"
+content_type = "image/png"
+
+[[outputs]]
+id = "n_j5Yy78C5BL2vrOgrN1j"
+uri = "file://screenshots/cash-chatter-six-digit-pin-login.jpg"
+type = "image"
+title = "Cash Chatter — six-digit PIN login"
+description = "Current development preview of the phone-number login screen with the one-time legacy PIN upgrade option."
+logical_id = "75ca8c30-8b15-4aa5-a434-e7cfc1a645dd"
+content_hash = "sha256:8c6b24bf4ed29bc2d9084e67b17cf507427ff3a2f7f1407e7bd22eb4ddccd009"
+size = 28276
+mtime_ms = 1792401064487
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/75ca8c30-8b15-4aa5-a434-e7cfc1a645dd/0459c69b-95ec-47fa-927a-d41e5064dbc2"
+storage_version_token = "1792401111873960"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "tVoZkKrnCziY_E1vWw7-K"
+uri = "file://screenshots/cash-chatter-email-google-login.jpg"
+type = "image"
+title = "Cash Chatter — email and Google sign-in"
+description = "Current development preview of the Clerk email sign-in and Google sign-in screen."
+logical_id = "865bb3ba-f43f-4c8a-842a-3b5192b44e3a"
+content_hash = "sha256:1b07b8044e3dd1cdaf3dca0ec15cc7a3dd80fec8b399a596ae2450390cdbe34e"
+size = 18033
+mtime_ms = 1792401067435
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/865bb3ba-f43f-4c8a-842a-3b5192b44e3a/26784f06-f56b-4d96-b64b-4e496698e6b9"
+storage_version_token = "1792401113270378"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "qJ743zQiDjlDXKiK9AmCD"
+uri = "file://screenshots/cash-chatter-receipt-mascot.jpg"
+type = "image"
+title = "Cash Chatter receipt mascot preview"
+description = "Screenshot of the updated receipt-photo scan row with the full-body mascot. The live app preview and before/after comparison are also available in the workspace."
+logical_id = "6b94c67e-237c-473a-a90e-784971adc509"
+content_hash = "sha256:0a06723790ea2a9843793d3cf5da7c9f9bc37e4666415c35f90d2a36a3c18d9b"
+size = 11133
+mtime_ms = 1792413096850
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/6b94c67e-237c-473a-a90e-784971adc509/90b6e3c7-379c-4294-b803-19529805548e"
+storage_version_token = "1792413108018954"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "o8SbubnEgHzKZEeKq4AXa"
+uri = "file://screenshots/cash-chatter-receipt-mascot-final.jpg"
+type = "image"
+title = "Updated Cash Chatter mascot preview"
+description = "Latest desktop screenshot showing the large yellow buddy in the first dashboard section and beside the receipt photo scan controls. The live Cash Chatter preview and before/after canvas comparison are also available."
+logical_id = "ebd8ee49-064f-4380-92bc-d6835107e12a"
+content_hash = "sha256:62b06bdff8590282976c9ace50b431e04153a5e0fa76c5f70e9b2c96d8608291"
+size = 28539
+mtime_ms = 1792413841113
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/ebd8ee49-064f-4380-92bc-d6835107e12a/37901893-d363-459d-bf41-072de5f0b1e3"
+storage_version_token = "1792413880995299"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "xwAdisN6Q2dQWc9Xn_jul"
+uri = "file://screenshots/cash-chatter-girly-mascot.jpg"
+type = "image"
+title = "Kawaii receipt mascot — desktop preview"
+description = "Preview of the updated smooth yellow mascot with glossy violet-and-teal eyes, blush, a bow, and a wide smile, shown in the dashboard panel and beside receipt scanning."
+logical_id = "e9552a93-165c-4b37-bbdb-9fc89a1979b1"
+content_hash = "sha256:a5e7afd0ef1e09d7c73c39d07c9468f11028b0caed9e20f3ea7c6d281b925435"
+size = 32093
+mtime_ms = 1792414582293
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/e9552a93-165c-4b37-bbdb-9fc89a1979b1/d2b050fa-c9ba-4fde-b946-f87910179494"
+storage_version_token = "1792414787813227"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "A1rxC1uylpThYOlNYTCNP"
+uri = "file://screenshots/cash-chatter-girly-mascot-mobile.jpg"
+type = "image"
+title = "Kawaii receipt mascot — mobile preview"
+description = "Responsive mobile preview of the dashboard mascot panel and receipt-scan section. This is a component mockup; the signed-in dashboard was not captured by the unauthenticated screenshot browser."
+logical_id = "4c68a346-9936-4afa-ac81-d25a40829ea0"
+content_hash = "sha256:1d6b12cfd362a024c3f79f6971cf981ecb15b7300458a4dc288ce8783742b0e1"
+size = 30052
+mtime_ms = 1792414741581
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/4c68a346-9936-4afa-ac81-d25a40829ea0/fe096dc6-6079-4028-a3f7-be7a1485072d"
+storage_version_token = "1792414789172425"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "GECsFJl63Xr0HVEDb58ny"
+uri = "file://generated-artifacts/cash-chatter-promo-9x16.mp4"
+type = "video"
+title = "Cash Chatter Marketing Video"
+description = "Download the 23.8-second vertical 1080×1920 MP4 promo. Silent version with animated shop photography and Cash Chatter branding."
+logical_id = "b10d5c86-f1ca-4ff4-884f-ea997a25b60c"
+content_hash = "sha256:beb9a73f28877472295a0429386958503d66d61dabbab65f2e82d5dff96f68f5"
+size = 4358731
+mtime_ms = 1792514885883
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/b10d5c86-f1ca-4ff4-884f-ea997a25b60c/b8ec42a8-5fce-49e6-bb42-df02fc9d5d73"
+storage_version_token = "1792514934642126"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "MAPvxqRAquRjX6i4KWtgc"
+uri = "file://artifacts/cash-chatter-video/public/audio/vo3.mp3"
+type = "audio"
+title = "vo3"
+description = "Text-to-speech audio: Every entry, accounted for."
+logical_id = "74e43cd4-432a-4dc1-8ef4-05ab2213a060"
+
+[[outputs]]
+id = "M4OAur7G_FcB7IUICFpBr"
+uri = "file://artifacts/cash-chatter-video/public/audio/vo1.mp3"
+type = "audio"
+title = "vo1"
+description = "Text-to-speech audio: Still managing your business accounts on paper?"
+logical_id = "e5cebd71-1d48-4ac4-9681-a81b7ad1c0fe"
+
+[[outputs]]
+id = "WRsf995RW7ZBO4EulmKXN"
+uri = "file://artifacts/cash-chatter-video/public/audio/vo4.mp3"
+type = "audio"
+title = "vo4"
+description = "Text-to-speech audio: From entry to invoice, in a few taps."
+logical_id = "76c6ebc8-3f82-41a0-9447-4e06bf2cc213"
+
+[[outputs]]
+id = "zRR70TLRMKyI4eTGIrLbt"
+uri = "file://artifacts/cash-chatter-video/public/audio/vo5.mp3"
+type = "audio"
+title = "vo5"
+description = "Text-to-speech audio: Cash Chatter. Your business, better organized."
+logical_id = "e28bbfd1-2858-4f98-8df8-30f063b1385b"
+
+[[outputs]]
+id = "GZWrXmfHMFcKVATxDsDfa"
+uri = "file://artifacts/cash-chatter-video/public/audio/vo2.mp3"
+type = "audio"
+title = "vo2"
+description = "Text-to-speech audio: Meet Cash Chatter. One clear view of today."
+logical_id = "41c67ac2-8849-424a-baab-a968067299f9"
+
+[[outputs]]
+id = "3EPcMW2BPt6qApnGqrMLq"
+uri = "file://generated-artifacts/cash-chatter-promo-voiceover.mp4"
+type = "video"
+title = "Cash Chatter Promo — Voiceover & Animated Logo"
+description = "Updated vertical 1080×1920 MP4, 23.8 seconds. Includes English voiceover and a large closing animation connecting Cash + Chatter’s two C initials to the app’s logo."
+logical_id = "65bfe192-a07a-42c3-a4a8-37582479c87d"
+content_hash = "sha256:e49b87a26350294865da96ed6d7341a24650348b65d47636dec578eb25a1235d"
+size = 4821013
+mtime_ms = 1792515734503
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/65bfe192-a07a-42c3-a4a8-37582479c87d/0aadc426-398c-428f-8318-add07450ac01"
+storage_version_token = "1792515781245661"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "lW47pOX7IsFJ6FGvF0_58"
+uri = "file://generated-artifacts/cash-chatter-promo-final.mp4"
+type = "video"
+title = "Cash Chatter Promo — Updated Final Video"
+description = "1080×1920 MP4 with voiceover and animated logo reveal. Removed only the Cash + Chatter = One C caption; everything else is unchanged."
+logical_id = "9badfc42-1ab9-40e3-b084-ae02f513d400"
+content_hash = "sha256:a4c737c10ab95e12989b15b607a5acc2422468afb63f9f6ae046818d04fab7f8"
+size = 4717435
+mtime_ms = 1792516053703
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/9badfc42-1ab9-40e3-b084-ae02f513d400/24a6e604-96cb-4f5a-b0bf-72a93f8f7e32"
+storage_version_token = "1792516085049733"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "9DiHjXM1Y83xKCzEt6Gdk"
+uri = "file://generated-artifacts/cash-chatter-website-preview.jpg"
+type = "image"
+title = "Cash Chatter Website Screenshot"
+description = "Downloadable mobile screenshot of the currently running Cash Chatter landing page."
+logical_id = "950fb23b-166e-4ad8-85ff-de198c4b6530"
+content_hash = "sha256:5c7d630afdd0349f60d61c07ca497c7b44fde59159e9e1af2bffc0ac1c043dc3"
+size = 20653
+mtime_ms = 1793985833329
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/950fb23b-166e-4ad8-85ff-de198c4b6530/e7fc57e0-78fa-4436-a444-9f44e292fc8c"
+storage_version_token = "1793985847571825"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "onhuAFuMrlfDLLmFSdvVR"
+uri = "file://attached_assets/testing_screenshot/c1t9tq.jpg"
+type = "image"
+title = "Kannada — Mobile Website"
+description = "Browser-verified Kannada landing page with the language selector."
+logical_id = "ede86125-5461-425d-84f9-9b2cf7f50106"
+content_hash = "sha256:a5a507fe0373a8a3f2c994e5749cdb6015866c93c12536f7b953fadad01f74d5"
+size = 24216
+mtime_ms = 1794511562812
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/ede86125-5461-425d-84f9-9b2cf7f50106/120da292-3a1a-474e-8892-7d136bd48ad0"
+storage_version_token = "1794511708237748"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "ZYf3Y4ausG2W4bz5DsnN5"
+uri = "file://attached_assets/testing_screenshot/kghx4s.jpg"
+type = "image"
+title = "Tamil — Mobile Login"
+description = "Corrected Tamil login layout at 375px, with the longer button text wrapping without horizontal overflow."
+logical_id = "31abc1c3-f04b-4c00-b3af-26803c2e0c86"
+content_hash = "sha256:9de42e02a773b438adbe50b419c8eaef675d6f9897156bf2178b7f4c1acf18dc"
+size = 40325
+mtime_ms = 1794511685116
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5e3a4701-b892-450c-b13b-a3d77babec23/31abc1c3-f04b-4c00-b3af-26803c2e0c86/b4aa24cb-379c-463d-921a-f1b17b17dee8"
+storage_version_token = "1794511709678954"
+content_type = "image/jpeg"
