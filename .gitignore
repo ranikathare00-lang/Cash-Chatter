@@ -56,3 +56,7 @@ attached_assets/*.mp4
 .env
 .env.local
 .env.*.local
+
+# Generated Vercel API bundle
+/api/_app.js
+/api/_app.js.map

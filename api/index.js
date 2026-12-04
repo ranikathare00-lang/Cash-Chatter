@@ -7,7 +7,7 @@ function getApp() {
   if (cachedApp) return cachedApp;
   if (loadError) throw loadError;
   try {
-    const loaded = require(path.resolve(__dirname, "../artifacts/api-server/dist/app.cjs"));
+    const loaded = require(path.join(__dirname, "_app.js"));
     cachedApp = loaded.default || loaded;
     return cachedApp;
   } catch (err) {
