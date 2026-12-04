@@ -3,16 +3,26 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadDotenv } from "dotenv";
 
-const dirname = path.dirname(fileURLToPath(import.meta.url));
-for (const candidate of [
-  path.resolve(process.cwd(), ".env"),
-  path.resolve(process.cwd(), "../../.env"),
-  path.resolve(dirname, "../../../.env"),
-  path.resolve(dirname, "../../../../.env"),
-]) {
-  if (existsSync(candidate)) {
-    loadDotenv({ path: candidate });
-    break;
+function getCurrentDir(): string {
+  if (typeof __dirname === "string") return __dirname;
+  if (typeof import.meta !== "undefined" && import.meta.url) {
+    return path.dirname(fileURLToPath(import.meta.url));
+  }
+  return process.cwd();
+}
+
+if (!process.env.VERCEL) {
+  const dirname = getCurrentDir();
+  for (const candidate of [
+    path.resolve(process.cwd(), ".env"),
+    path.resolve(process.cwd(), "../../.env"),
+    path.resolve(dirname, "../../../.env"),
+    path.resolve(dirname, "../../../../.env"),
+  ]) {
+    if (existsSync(candidate)) {
+      loadDotenv({ path: candidate });
+      break;
+    }
   }
 }
 

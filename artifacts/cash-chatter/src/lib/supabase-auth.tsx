@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
@@ -27,6 +27,8 @@ type SupabaseAuthState = {
   accessToken: string | null;
   session: Session | null;
   isConfigured: boolean;
+  sessionExchangeError: string | null;
+  setSessionExchangeError: (message: string | null) => void;
   signOut: () => Promise<void>;
   getAccessToken: () => Promise<string | null>;
 };
@@ -38,6 +40,8 @@ const SupabaseAuthContext = createContext<SupabaseAuthState>({
   accessToken: null,
   session: null,
   isConfigured: false,
+  sessionExchangeError: null,
+  setSessionExchangeError: () => {},
   signOut: async () => {},
   getAccessToken: async () => null,
 });
@@ -45,6 +49,8 @@ const SupabaseAuthContext = createContext<SupabaseAuthState>({
 export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoaded, setIsLoaded] = useState(!supabase);
+  const [sessionExchangeError, setSessionExchangeError] = useState<string | null>(null);
+  const latestTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!supabase) {
@@ -53,15 +59,27 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
+    const applySession = (nextSession: Session | null) => {
+      const nextToken = nextSession?.access_token ?? null;
+      if (nextToken && nextToken === latestTokenRef.current) {
+        setIsLoaded(true);
+        return;
+      }
+      latestTokenRef.current = nextToken;
+      if (!nextSession) {
+        setSessionExchangeError(null);
+      }
+      setSession(nextSession);
+      setIsLoaded(true);
+    };
+
     void supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      setSession(data.session ?? null);
-      setIsLoaded(true);
+      applySession(data.session ?? null);
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession ?? null);
-      setIsLoaded(true);
+      applySession(nextSession ?? null);
     });
 
     return () => {
@@ -77,7 +95,10 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     accessToken: session?.access_token ?? null,
     session,
     isConfigured: isSupabaseConfigured,
+    sessionExchangeError,
+    setSessionExchangeError,
     signOut: async () => {
+      setSessionExchangeError(null);
       if (!supabase) return;
       await supabase.auth.signOut();
     },

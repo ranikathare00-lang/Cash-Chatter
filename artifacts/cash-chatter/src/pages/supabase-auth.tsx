@@ -5,13 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PublicLanguageBar } from "@/components/LanguageSelect";
 import { useI18n } from "@/i18n";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase-auth";
+import { isSupabaseConfigured, supabase, useSupabaseAuth } from "@/lib/supabase-auth";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function AuthCard({ mode }: { mode: "sign-in" | "sign-up" }) {
   const { t } = useI18n();
   const [, setLocation] = useLocation();
+  const { isSignedIn, sessionExchangeError, signOut } = useSupabaseAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -168,6 +169,23 @@ function AuthCard({ mode }: { mode: "sign-in" | "sign-up" }) {
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
+          )}
+          {isSignedIn && !sessionExchangeError && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t("Connecting your Cash Chatter session…")}
+            </p>
+          )}
+          {sessionExchangeError && (
+            <div role="alert" className="space-y-2 border border-destructive/40 bg-background p-3 text-sm text-destructive">
+              <p>{sessionExchangeError}</p>
+              <button
+                type="button"
+                className="text-xs underline underline-offset-4"
+                onClick={() => void signOut()}
+              >
+                {t("Sign out and try again")}
+              </button>
+            </div>
           )}
           {notice && (
             <p role="status" className="text-sm text-profit">

@@ -4,7 +4,7 @@
   "buildCommand": "pnpm run build",
   "outputDirectory": "artifacts/cash-chatter/dist/public",
   "functions": {
-    "api/index.mjs": {
+    "api/index.cjs": {
       "includeFiles": "artifacts/api-server/dist/**"
     }
   },

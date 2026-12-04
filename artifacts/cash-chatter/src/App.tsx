@@ -40,22 +40,27 @@ function stripBase(path: string): string {
 }
 
 function SupabaseSessionBridge() {
-  const { isLoaded, isSignedIn, userId, accessToken } = useSupabaseAuth();
+  const { isLoaded, isSignedIn, userId, getAccessToken, setSessionExchangeError } = useSupabaseAuth();
   const [, setLocation] = useLocation();
   const client = useQueryClient();
-  const attemptedUserId = useRef<string | null>(null);
+  const inFlightUserId = useRef<string | null>(null);
+  const completedUserId = useRef<string | null>(null);
   const previousUserId = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (previousUserId.current !== undefined && previousUserId.current !== userId) {
       client.clear();
+      completedUserId.current = null;
+      inFlightUserId.current = null;
+      setSessionExchangeError(null);
     }
     previousUserId.current = userId;
-  }, [userId, client]);
+  }, [userId, client, setSessionExchangeError]);
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || !userId || !accessToken) {
-      attemptedUserId.current = null;
+    if (!isLoaded || !isSignedIn || !userId) {
+      inFlightUserId.current = null;
+      completedUserId.current = null;
       return;
     }
     const currentPath = stripBase(window.location.pathname);
@@ -63,17 +68,26 @@ function SupabaseSessionBridge() {
       currentPath === "/demo" ||
       currentPath.startsWith("/bill/") ||
       currentPath.endsWith("/connect-account") ||
-      attemptedUserId.current === userId
+      completedUserId.current === userId ||
+      inFlightUserId.current === userId
     ) {
       return;
     }
-    attemptedUserId.current = userId;
-    let cancelled = false;
-    void exchangeClerkSession({
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
+    inFlightUserId.current = userId;
+    setSessionExchangeError(null);
+
+    void getAccessToken()
+      .then((token) => {
+        if (!token) {
+          throw new Error("Missing Supabase access token");
+        }
+        return exchangeClerkSession({
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      })
       .then((result) => {
-        if (cancelled) return;
+        inFlightUserId.current = null;
+        completedUserId.current = userId;
         if (!result.linked || !result.user) {
           setLocation("/connect-account");
           return;
@@ -84,17 +98,22 @@ function SupabaseSessionBridge() {
         setLocation("/stores");
       })
       .catch((error) => {
-        if (cancelled) return;
-        attemptedUserId.current = null;
+        inFlightUserId.current = null;
+        const message =
+          error && typeof error === "object" && "data" in error &&
+          error.data && typeof error.data === "object" && "error" in error.data &&
+          typeof (error.data as { error?: unknown }).error === "string"
+            ? (error.data as { error: string }).error
+            : error instanceof Error
+              ? error.message
+              : "Could not connect sign-in to the Cash Chatter server";
+        setSessionExchangeError(message);
         console.error(
           "Could not connect the Supabase sign-in to the Cash Chatter session",
           error,
         );
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, isSignedIn, userId, accessToken, setLocation, client]);
+  }, [isLoaded, isSignedIn, userId, getAccessToken, setLocation, client, setSessionExchangeError]);
 
   return null;
 }

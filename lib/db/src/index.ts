@@ -6,8 +6,16 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
 
-if (!process.env.DATABASE_URL) {
-  const dirname = path.dirname(fileURLToPath(import.meta.url));
+function getCurrentDir(): string {
+  if (typeof __dirname === "string") return __dirname;
+  if (typeof import.meta !== "undefined" && import.meta.url) {
+    return path.dirname(fileURLToPath(import.meta.url));
+  }
+  return process.cwd();
+}
+
+if (!process.env.DATABASE_URL && !process.env.VERCEL) {
+  const dirname = getCurrentDir();
   const candidates = [
     path.resolve(process.cwd(), ".env"),
     path.resolve(process.cwd(), "../../.env"),
